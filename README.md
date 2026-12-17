@@ -3,7 +3,7 @@ Sail FF15
 
 A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 7, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 8, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
@@ -37,6 +37,15 @@ Set the switch on the stick's base to PC before plugging it in, then press the t
 To change a control, open **Flight stick** from the start screen or the menu, press **Change** beside it, then press the button or move the control you want. **Swap** turns it the other way round.
 
 Changes are saved in the browser for this web address, and they stay after the simulator is updated.
+
+### Balance and steering
+
+- Push your weight towards the high side and hold it. It stops by itself where the boat sits flat, then stays right through gusts and small turns. After a big change of course, set it again.
+- In automatic tacks and gybes you both cross over by yourselves, also when you steer through the turn with the stick.
+- Let go of the stick and the boat stops turning and holds its course. Let go half way through a tack and it finishes the tack.
+- Stopped head to wind? Steer left or right. The crew holds the fok out to windward and trims the sails until you are moving.
+
+**Easy handling** and **Balance stays good once set** can be switched off in the menu under **Help**.
 
 ### Tack and gybe
 

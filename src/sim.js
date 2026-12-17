@@ -89,7 +89,7 @@ const Sim = (() => {
   // ---- one boat
   function make(tune = { ...TUNE0 }) {
   const S = { x: -60, y: 0, psi: 315 * D, u: 2, v: 0, r: 0, phi: 0, p: 0, side: 1, dm: 0, dj: 0, yc: 0, yh: 0, rud: 0, main: .45, jib: .45 };
-  const C = { steer: 0, hand: false, hold: true, autoM: false, autoJ: false, backed: false, target: null, mode: 'course', man: 0, int: 0, autoB: true, balAll: false, bal: 0, luff: false, bear: false, off: 0, shade: 1, swap: false, spin: 0 };
+  const C = { steer: 0, hand: false, hold: true, autoM: false, autoJ: false, backed: false, target: null, mode: 'course', man: 0, int: 0, autoB: true, balAll: false, bal: 0, luff: false, bear: false, off: 0, shade: 1, swap: false, spin: 0, easy: false, stuck: false, wait: false };
   const O = { best: .5, bm: [0, 1], bestJ: .5, bj: [0, 1], live: false };
   const out = { aws: 0, awa: 0, am: 10, aj: 10, drive: 0, side: 0, res: 0, leeway: 0, shore: -50, kn: 0, bal: 0 }; let gT = 0, wT = 0, W = [0, 0];
   const look = () => { const w = windAt(S.x, S.y); W = [w[0] * C.shade, w[1] * C.shade]; };
@@ -98,25 +98,36 @@ const Sim = (() => {
   const twdNow = () => Math.atan2(-W[0], -W[1]);
 
   function setHold() {
-    const a = twa(); C.int = 0; C.man = 0;
+    const lead = C.easy ? .22 : .5; let a = twa() - (C.easy ? S.r * lead : 0); C.int = 0; C.man = 0;
+    if (C.easy && Math.abs(a) < 30 * D && a * S.r > 0 && Math.abs(S.r) > .08) a = -Math.sign(a) * 44 * D; // let go in the middle of a tack: finish it
     if (Math.abs(a) < 62 * D) { C.mode = 'wind'; C.target = Math.sign(a || 1) * Math.max(Math.abs(a), 40 * D); }
-    else { C.mode = 'course'; C.target = wrap(S.psi + S.r * .5); }
+    else { C.mode = 'course'; C.target = wrap(S.psi + S.r * lead); }
   }
   function turnThrough() { // tack or gybe to the mirrored wind angle
     const a = twa(), up = Math.abs(a) < 90 * D, s = Math.sign(a) || 1;
     C.mode = 'wind'; C.int = 0; C.backed = false; C.target = -s * (up ? clamp(Math.abs(a), 43 * D, 60 * D) : clamp(Math.abs(a), 130 * D, 162 * D));
     C.man = up ? s : -s;                                              // turn direction: towards or away from the wind
   }
-  const wF = { d: null };
+  const wF = { d: null }; let go = 0, own = false;
+  const tgt = () => C.mode === 'wind' && go > 0 && !C.man ? Math.sign(C.target || 1) * Math.max(Math.abs(C.target), 54 * D) : C.target; // from a standstill sail a bit freer first
+  // easy handling: the boat answers the stick at any speed and stops turning when you let go. Returns the rate of turn it should have
+  function turnRate() {
+    const top = .23 + .105 * clamp(Math.abs(S.u), 0, 3.2); if (C.spin) return C.spin * top * .85; if (C.hand) return C.stuck && Math.abs(C.steer) > .1 ? Math.sign(C.steer) * Math.max(.30, Math.abs(C.steer) * top) : C.steer * top; if (C.target == null || !(C.hold || C.man)) return null;
+    let e = C.mode === 'wind' ? wrap((wF.d ?? twdNow()) - tgt() - S.psi) : wrap(C.target - S.psi); if (C.man && Math.sign(e) !== C.man && Math.abs(e) > 60 * D) e += C.man * 2 * Math.PI; return clamp((C.man ? 1.9 : 1.5) * e, -top * .8, top * .8);
+  }
+  function unstick(dt) { // stopped head to wind: let the main go, hold the fok out to windward, and the bow falls off the way you steer
+    const a = Math.abs(twa()); C.stuck = a < 37 * D && S.u < .75; if (C.stuck) go = 14; else if ((go -= dt) < 0 || S.u > 1.5 || a > 125 * D) go = 0; const b = go > 0 && a > 4 * D && a < 42 * D && S.u < .9;
+    if (b && !C.backed) { C.backed = own = true } else if (!b && own) { C.backed = own = false }
+  }
   function helm(dt) {
     if (C.spin) return C.spin * (Math.abs(S.r) > .75 ? .55 : 1);
-    if (C.hand) return C.steer;
+    if (C.hand) return C.easy && S.u < -.05 ? -C.steer : C.steer; // going astern the rudder works backwards, so turn it round for the sailor
     if (!C.hold && !C.man) return 0;
     if (C.target == null) setHold();
     if (C.man) { if ((C.manT = (C.manT || 0) + dt) > 11) { C.man = 0; setHold(); } } else C.manT = 0; // a failed turn gives up
     let e; if (C.mode === 'wind') {
       const now = twdNow(); wF.d = wF.d == null ? now : wF.d + wrap(now - wF.d) * Math.min(1, dt / 1.2);
-      e = wrap(wF.d - C.target - S.psi);
+      e = wrap(wF.d - tgt() - S.psi);
     } else e = wrap(C.target - S.psi);
     if (C.man) { if (Math.sign(e) !== C.man && Math.abs(e) > 60 * D) e += C.man * 2 * Math.PI; if (Math.abs(e) < 12 * D) { C.man = 0; } }
     if (Math.abs(e) < 15 * D) C.int = clamp(C.int + e * dt * .5, -.35, .35);
@@ -129,7 +140,7 @@ const Sim = (() => {
   // Best sheet positions right now: most drive for an amount of heel the crew can hold
   function guide(full = true) {
     const [Au, Av] = apparent(), ab = Math.abs(Math.atan2(-Av, -Au)), sd = S.side;
-    const cap = tune.crew * G * (C.autoB ? 1.05 : C.balAll ? .1 + .85 * clamp(S.yc * sd, -.1, 1.12) : .525 + .47 * clamp(S.yc * sd, -.4, 1.12)) + (BOAT.hull + tune.crew) * G * .15, uu = Math.max(S.u, 1.6), ind = 1 / (.5 * RW * uu * uu * .7 * 5.3);
+    const cap = tune.crew * G * (C.autoB || (C.easy && C.balAll) ? 1.05 : C.balAll ? .1 + .85 * clamp(S.yc * sd, -.1, 1.12) : .525 + .47 * clamp(S.yc * sd, -.4, 1.12)) + (BOAT.hull + tune.crew) * G * (C.easy ? .085 : .15), uu = Math.max(S.u, 1.6), ind = 1 / (.5 * RW * uu * uu * .7 * 5.3);
     const J = (sm, sj) => {
       const lim = (m, tw) => sd * Math.min(m, Math.max(0, ab));
       const f = sails(tune, Au, Av, sd, lim(mainAngle(sm)), C.backed ? S.dj : lim(jibAngle(sj)), C.backed, S.phi * .5);
@@ -156,7 +167,8 @@ const Sim = (() => {
     const gm = C.luff ? .05 : C.bear ? Math.max(0, O.best - .4) : O.best, gj = C.luff ? .05 : O.bestJ;
     if (C.autoM) s.main += clamp(gm - s.main, -.5 * dt, .45 * dt);
     if (C.autoJ) s.jib += clamp(gj - s.jib, -.6 * dt, .55 * dt);
-    const tm = s.side * Math.min(ab, mainAngle(s.main)), tj = C.backed ? -s.side * (ab > 100 * D ? 68 * D : 32 * D) : s.side * Math.min(ab, jibAngle(s.jib));
+    if (C.easy) unstick(dt); const free = go > 0, sm = free ? (Math.abs(b) < 44 * D ? .05 : C.wait ? Math.min(s.main, O.best) : O.best) : s.main, sj = free && !C.wait ? O.bestJ : s.jib;
+    const tm = s.side * Math.min(ab, mainAngle(sm)), tj = C.backed ? -s.side * (ab > 100 * D ? 68 * D : 32 * D) : s.side * Math.min(ab, jibAngle(sj));
     s.dm += clamp((tm - s.dm) * 9, -rate, rate) * dt; s.dj += clamp((tj - s.dj) * 8, -3.2, 3.2) * dt;
     const A = sails(tune, Au, Av, s.side, s.dm, s.dj, C.backed, s.phi);
 
@@ -171,12 +183,12 @@ const Sim = (() => {
     const xr = -1.95, vr = s.v + xr * s.r, ar = Math.atan2(vr, Math.abs(s.u) + 1e-4) + dir * s.rud * 32 * D, qr = .5 * RW * (U2 + vr * vr) * .14 * tune.rudder / 100;
     const cr = 1.05 * Math.tanh(3.1 * ar / 1.05) * Math.cos(ar), Fr = -qr * cr, Dr = qr * (cr * cr / 8 + .9 * Math.sin(ar) ** 4 + .25 * Math.sin(s.rud * 32 * D) ** 2);
     const X = A.fx - dir * (R0 + Dk + Dr), Y = A.fy + Fk + Fr + cross;
-    const N = A.n + .04 * Fk + xr * Fr - 1350 * s.r * Math.abs(s.r) - 95 * Math.abs(s.u) * s.r - 60 * s.r - 24 * U2 * s.phi;
+    let N = A.n + .04 * Fk + xr * Fr - 1350 * s.r * Math.abs(s.r) - 95 * Math.abs(s.u) * s.r - 60 * s.r - 24 * U2 * s.phi; if (C.easy) { const rd = turnRate(); if (rd != null) N += clamp((rd - s.r) * 3600, -1150, 1150); }
     // crew hikes to hold a few degrees of heel
     const mg = tune.crew * G, want = clamp((-A.k * .94 - 9 * mg * .1 * (s.phi - Math.sign(A.k) * 4 * D) - .28 * mg * s.p) / mg, -1.12, 1.12);
     const ideal = clamp(-A.k * .94 / mg / Math.max(.4, Math.cos(s.phi) ** 2), -1.12, 1.12); out.bal = (out.bal || 0) + (ideal - (out.bal || 0)) * Math.min(1, dt / .7);
     s.yh += clamp((C.balAll && !C.autoB ? C.bal * 1.12 : want) - s.yh, -1.5 * dt, 1.5 * dt); s.yc += clamp((C.autoB ? want : C.bal * 1.12) - s.yc, -1.5 * dt, 1.5 * dt);
-    const K = A.k + (Fk + Fr) * -.4 + mg * .5 * (s.yc + s.yh) * Math.cos(s.phi) - m * G * gz(s.phi) - 420 * s.p - 160 * Math.abs(s.u) * s.p;
+    const K = A.k + (Fk + Fr) * -.4 + mg * .5 * (s.yc + s.yh) * Math.cos(s.phi) - m * G * gz(s.phi) - 420 * s.p - 160 * Math.abs(s.u) * s.p - (C.easy ? 1100 * clamp(s.phi, -.6, .6) + 260 * s.p : 0);
     s.u += dt * (X / (m * 1.06) + s.v * s.r); s.v += dt * (Y / (m * 1.6) - s.u * s.r * .75);
     s.r += dt * N / 1350; s.p += dt * K / 400; s.phi += dt * s.p; s.psi = wrap(s.psi + dt * s.r);
     const sn = Math.sin(s.psi), cs = Math.cos(s.psi); let vx = s.u * sn + s.v * cs, vy = s.u * cs - s.v * sn;
