@@ -3,7 +3,7 @@ Sail FF15
 
 A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 9, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 10, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
@@ -23,7 +23,8 @@ To sail without internet, download `index.html` and open that instead. It is one
 | Tack or gybe | Button 1 (trigger) | T |
 | Talk to the crew, or call to another boat | Button 4 | C |
 | Fok to windward | Button 2 | B |
-| Change camera | Button 3 | V |
+| Change camera | Button 3. Hold it to go back to the first camera | V, or 1 to 9 and 0 for one camera |
+| Telltale window: fok, main, mast arrow, hidden | Little top stick up | I |
 | Light, clean or full view | Not set | H |
 | Menu | Button 11 | |
 | Pause | Button 12 | P |
@@ -48,6 +49,23 @@ Changes are saved in the browser for this web address, and they stay after the s
 
 **Easy handling** and **Balance stays good once set** can be switched off in the menu under **Help**.
 
+### The way to the next buoy
+
+The orange sign at the top tells you what to do now, such as **Tack in 40 m**, **Turn left 25°** or **Go round it**. Its big arrow is the course to steer and the small dot is the buoy. Orange arrows on the water show the same way, with the place to tack marked. The next buoy glows and has its number above it. Leave it on your left. You can switch the arrows on the water off in the menu under **Help**.
+
+### Telltales (icki)
+
+A window shows the telltales on your sails close up and says what they mean. Red threads are on the left side of the sail, green on the right, and the far one shows faintly through the cloth.
+
+| You see | Do this |
+|---|---|
+| Both stream back | Nothing, the fok is right |
+| The near one jumps | Pull the fok in, or turn away from the wind |
+| The far one flutters | Let the fok out, or turn towards the wind |
+| The threads on the back edge of the main hide behind it | Let the main out |
+
+**Telltales (icki)** on the start screen opens a short lesson. You see each case, put it right yourself, then do a test of five without help.
+
 ### Tack and gybe
 
 Choose on the start screen or in the menu:
@@ -69,7 +87,7 @@ Six races, each with its own wind. First place is 1 point and the fewest points 
 
 ### Cameras
 
-**Camera** goes through four views: behind the boat, close up on the tiller and extension, from the helm's eyes, and from above.
+**Camera** goes through eleven views: behind the boat, tiller close up, helm's eyes, crew's eyes, telltales, from the side, from the front, top of the mast, from above, drone, and from the next buoy. In the menu you can pick one directly, or choose which ones the button goes through.
 
 ## Change the simulator
 
