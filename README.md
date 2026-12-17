@@ -3,7 +3,7 @@ Sail FF15
 
 A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 10, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 13, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
@@ -86,6 +86,8 @@ After each race, press **Watch the replay**. It compares every leg with the best
 Six races, each with its own wind. First place is 1 point and the fewest points win. From race 4 the worst race of each boat does not count. Points and best times are saved in the browser.
 
 ### Cameras
+
+See more or less with the mouse wheel, the + and - keys, or **How much you see** in the menu.
 
 **Camera** goes through eleven views: behind the boat, tiller close up, helm's eyes, crew's eyes, telltales, from the side, from the front, top of the mast, from above, drone, and from the next buoy. In the menu you can pick one directly, or choose which ones the button goes through.
 

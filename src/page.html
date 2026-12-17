@@ -143,6 +143,29 @@ button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color
 .port #sw,.port #sb{width:auto!important}.port #sb strong,.port #sw strong{font-size:16.500px}.port #sb b{font-size:14px}.port #sb span{font-size:12.500px;white-space:normal}.port #sb svg,.port #sw svg{width:46px;height:46px}.port .touch #ttb{left:8px;right:auto;top:224px}.port .touch #chat{top:276px}.port .pip #chat{display:none}.port .touch #pip{left:8px;right:auto;top:222px;width:172px}.port #pip h3{font-size:15px;padding:5px 10px}.port #pv{height:98px}.port #pS{padding:5px 10px 6px;min-height:0}.port #pS b{font-size:16px}.port #pS span{font-size:12.500px}.port .touch #pip.big{width:214px;top:266px}.port .touch #pip.big #pv{height:116px}.port .touch #les{left:8px;right:8px;width:auto;top:8px}.port #les p{font-size:15px}.port #card .acts button{flex-basis:88px}.port #pip.big #pS b{font-size:17px}
 @media (min-width:900px) and (max-width:1200px) and (min-height:561px){.touch #sw,.touch #sb{width:222px!important}}
 @media (max-width:1200px){.lite:not(.touch) #way,.clean:not(.touch) #way{left:292px!important}#sb{width:248px!important}#sb strong{font-size:23px}#sb b{font-size:18px}}
+/* version 11: the sheets sit in the middle, under the boat. Main left, balance between, fok right */
+#hud:not(.touch) #trim{left:50%!important;right:auto;bottom:10px!important;transform:translateX(-50%);width:600px!important;height:158px!important;grid-template-columns:1fr 1fr;gap:288px!important;padding:0!important;background:none!important;border:0!important;display:grid;text-shadow:0 1px 3px #06141a,0 0 10px #06141a}
+#hud:not(.touch) #trim>div{grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:1fr auto auto 1fr;gap:3px 12px;align-items:center;text-align:right}
+#hud:not(.touch) #trim>div:last-child{grid-template-columns:40px minmax(0,1fr);text-align:left}
+#hud:not(.touch) #trim h3{grid-area:2/1;font-size:25px;color:#ff8a7d}#hud:not(.touch) #trim>div:last-child h3{grid-area:2/2;color:#8fc2ff}
+#hud:not(.touch) #trim span{grid-area:3/1;justify-self:end;min-height:28px;font:700 22px/1 var(--num);padding:3px 0;border-radius:8px;white-space:nowrap}#hud:not(.touch) #trim>div:last-child span{grid-area:3/2;justify-self:start}
+#hud:not(.touch) #trim .no{background:#ffb000;color:#1f0c00;text-shadow:none;padding:4px 9px}
+#hud:not(.touch) #trim .ga{grid-area:1/2/5/3;width:34px;height:150px;margin:0;border-radius:10px;background:#06141aa6;box-shadow:inset 0 0 0 1px #ffffff40}#hud:not(.touch) #trim>div:last-child .ga{grid-area:1/1/5/2;justify-self:end}
+#hud:not(.touch) .ga u{background:#4fe07ab3}#hud:not(.touch) .ga s{height:9px;margin-top:-4.500px;left:-7px;right:-7px}
+.ga::before,.ga::after{position:absolute;left:0;right:0;text-align:center;font:600 12px/1 Barlow,sans-serif;color:#ffffffc9;text-shadow:0 1px 2px #06141a}.ga::before{content:"out";top:5px}.ga::after{content:"in";bottom:5px}
+#hud:not(.touch) #level{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:4px!important;width:270px!important;height:112px!important;background:none;border-color:#0000}
+#hud:not(.touch) #rud{left:206px!important;right:auto!important;bottom:14px}#hud:not(.touch) #rud svg{width:92px;height:96px}#hud:not(.touch) #rud p{display:none}
+#hud:not(.touch) #dial{left:8px!important;bottom:6px!important}.clean:not(.touch) #trim,.clean:not(.touch) #level{display:grid!important}
+#hud:not(.touch) #map{display:block!important;width:150px;height:194px;right:12px;bottom:10px;opacity:.92}.replay:not(.touch) #trim,.replay:not(.touch) #level{display:none!important}
+#way>div{background:#0a1c22a8!important}#sb.now{background:#7a2100e8!important}#pip h3,#pS{background:#0a1c22b8!important}#pv{border-color:#0a1c22b8!important}
+@media (max-width:1240px){#hud:not(.touch) #rud{display:none}}
+@media (max-width:1010px){#hud:not(.touch) #dial{display:none}}
+@media (max-height:700px){#hud:not(.touch) #pv{height:136px}#hud:not(.touch) #map{width:132px;height:171px}#hud:not(.touch) #trim{height:128px!important}#hud:not(.touch) #trim .ga{height:120px}}
+@media (max-height:570px){#hud:not(.touch) #pip{top:64px;width:210px}#hud:not(.touch) #pv{height:104px}#hud:not(.touch) #pS span{font-size:13px}#hud:not(.touch) #map{width:120px;height:156px}#hud:not(.touch) #dial{width:150px;height:166px}#hud:not(.touch) #rud{left:166px!important}}
+.land .pip #map{display:block!important}.land .touch #pip:not(.big){right:208px;top:52px;width:150px}.land .touch #pip:not(.big) #pv{height:84px}
+#hud:not(.touch) #trim::before{content:"";position:absolute;z-index:-1;left:-14px;right:-14px;top:-12px;bottom:-30px;border-radius:26px 26px 0 0;background:linear-gradient(#0a1c2278,#0a1c22b0)}#hud:not(.touch) #trim{z-index:0}#hud:not(.touch) #level{z-index:1}.ga s{z-index:1}
+@media (max-height:570px){#hud:not(.touch) #way svg{width:58px;height:58px}#hud:not(.touch) #way>div{padding:4px 12px 4px 6px}#hud:not(.touch) #way strong{font-size:23px}#hud:not(.touch) #way b{font-size:18px}#hud:not(.touch) #way span{font-size:13px}#hud:not(.touch) #coach{top:86px!important;font-size:16px}#hud:not(.touch) #pS b{font-size:18px}}
+#hud:not(.lite):not(.clean):not(.touch) #pip{top:134px}
 </style>
 <main id="hud">
  <section id="leg" class="g" aria-label="This leg"><div id="steps"></div><h2 id="lh"></h2><p id="lp"></p><ol id="jobs"></ol><footer><div><b id="ld">0 m</b><span id="ln">to buoy</span></div><div><b id="lt2">0:00</b>leg time</div><div><b id="lq">1st</b>place</div></footer></section>
@@ -179,7 +202,7 @@ button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color
 <aside id="set" hidden aria-label="Menu"><header><h2>Menu</h2><button id="close">Done</button></header>
 <div class="seg"><button id="again">New race</button><button id="stick2">Flight stick</button><button id="full">Full screen</button><button id="side">Turn sideways</button></div>
 <h3>Picture</h3><div class="seg" id="qual"><button data-q="-1">Automatic</button><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button><button data-q="3">Best</button></div><p id="fps" style="margin-top:6px"></p>
-<h3>Camera</h3><div class="seg" id="cams"></div><h3>The camera button goes through</h3><div class="seg" id="camc"></div><h3>Telltales (icki)</h3><div class="seg" id="ttm"><button data-v="0">Hidden</button><button data-v="1">Fok</button><button data-v="2">Main</button><button data-v="3">Mast arrow</button><button data-r="1" style="flex-basis:100%">How to read them</button></div><h3>Wind</h3>
+<h3>How much you see</h3><div class="seg" id="zom"></div><p style="margin-top:6px">Also the mouse wheel, or the + and - keys.</p><h3>Camera</h3><div class="seg" id="cams"></div><h3>The camera button goes through</h3><div class="seg" id="camc"></div><h3>Telltales (icki)</h3><div class="seg" id="ttm"><button data-v="0">Hidden</button><button data-v="1">Fok</button><button data-v="2">Main</button><button data-v="3">Mast arrow</button><button data-r="1" style="flex-basis:100%">How to read them</button></div><h3>Wind</h3>
 <label for="iW">Average strength<output id="oW"></output><input type="range" id="iW" min="3" max="24" step="1"></label>
 <label for="iD">Blowing from<output id="oD"></output><input type="range" id="iD" min="0" max="345" step="15"></label><p id="wnote" hidden>Wind direction can change only outside a race, because the course is set for it.</p>
 <div class="seg" id="gust"><button data-g="0">Steady</button><button data-g="0.8">Normal lake</button><button data-g="1.6">Very gusty</button></div>
