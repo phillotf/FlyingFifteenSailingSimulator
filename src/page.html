@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Flying Fifteen simulator</title>
+<title>Force of Freedom</title>
 <meta name="claude:search" content="A photorealistic 3D sailing race lesson for the Flying Fifteen keelboat on an inland lake. The sailor is helm, crew or both, against three rival boats round numbered buoys, and plays with a flight stick and throttle, keyboard, mouse or touch. A leg window says which leg it is and what to do, a level indicator shows heel and balance, and a dial, wind tape and course map show the wind and the next buoy. Live spoken comments, sound, free sailing and boat tuning. Sailing game, regatta trainer, HOTAS joystick sim.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -23,7 +23,7 @@ button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color
 #load{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;z-index:9;color:#fff;text-shadow:0 2px 12px #0d2a31}
 #load h1{font:700 clamp(38px,7vw,72px)/1 var(--num);margin:0}#load p{margin:0;font-size:18px}#bar{width:min(320px,70vw);height:6px;border-radius:3px;background:#ffffff40;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--wind);transition:width .4s}
 </style>
-<div id="load"><h1>Flying Fifteen</h1><p id="lt">Getting the lake ready</p><div id="bar"><i></i></div></div>
+<div id="load"><h1>Force of Freedom</h1><p id="lt">Getting the lake ready</p><div id="bar"><i></i></div></div>
 <style>
 #hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}#hud.on{opacity:1}
 #hud button,#hud .track,#hud .pad{pointer-events:auto}
@@ -166,6 +166,7 @@ button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color
 #hud:not(.touch) #trim::before{content:"";position:absolute;z-index:-1;left:-14px;right:-14px;top:-12px;bottom:-30px;border-radius:26px 26px 0 0;background:linear-gradient(#0a1c2278,#0a1c22b0)}#hud:not(.touch) #trim{z-index:0}#hud:not(.touch) #level{z-index:1}.ga s{z-index:1}
 @media (max-height:570px){#hud:not(.touch) #way svg{width:58px;height:58px}#hud:not(.touch) #way>div{padding:4px 12px 4px 6px}#hud:not(.touch) #way strong{font-size:23px}#hud:not(.touch) #way b{font-size:18px}#hud:not(.touch) #way span{font-size:13px}#hud:not(.touch) #coach{top:86px!important;font-size:16px}#hud:not(.touch) #pS b{font-size:18px}}
 #hud:not(.lite):not(.clean):not(.touch) #pip{top:134px}
+#hud:not(.touch) #level{height:150px!important;bottom:6px!important}#hud:not(.touch) #toast{bottom:196px;font-size:22px}@media (max-height:700px){#hud:not(.touch) #level{height:132px!important}}
 </style>
 <main id="hud">
  <section id="leg" class="g" aria-label="This leg"><div id="steps"></div><h2 id="lh"></h2><p id="lp"></p><ol id="jobs"></ol><footer><div><b id="ld">0 m</b><span id="ln">to buoy</span></div><div><b id="lt2">0:00</b>leg time</div><div><b id="lq">1st</b>place</div></footer></section>
@@ -202,7 +203,7 @@ button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color
 <aside id="set" hidden aria-label="Menu"><header><h2>Menu</h2><button id="close">Done</button></header>
 <div class="seg"><button id="again">New race</button><button id="stick2">Flight stick</button><button id="full">Full screen</button><button id="side">Turn sideways</button></div>
 <h3>Picture</h3><div class="seg" id="qual"><button data-q="-1">Automatic</button><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button><button data-q="3">Best</button></div><p id="fps" style="margin-top:6px"></p>
-<h3>How much you see</h3><div class="seg" id="zom"></div><p style="margin-top:6px">Also the mouse wheel, or the + and - keys.</p><h3>Camera</h3><div class="seg" id="cams"></div><h3>The camera button goes through</h3><div class="seg" id="camc"></div><h3>Telltales (icki)</h3><div class="seg" id="ttm"><button data-v="0">Hidden</button><button data-v="1">Fok</button><button data-v="2">Main</button><button data-v="3">Mast arrow</button><button data-r="1" style="flex-basis:100%">How to read them</button></div><h3>Wind</h3>
+<h3>Free sailing: other boats</h3><div class="seg" id="fBoats"></div><h3>Free sailing: buoys on the lake</h3><div class="seg" id="fBuoys"></div><h3>How much you see</h3><div class="seg" id="zom"></div><p style="margin-top:6px">Also the mouse wheel, or the + and - keys.</p><h3>Camera</h3><div class="seg" id="cams"></div><h3>The camera button goes through</h3><div class="seg" id="camc"></div><h3>Telltales (icki)</h3><div class="seg" id="ttm"><button data-v="0">Hidden</button><button data-v="1">Fok</button><button data-v="2">Main</button><button data-v="3">Mast arrow</button><button data-r="1" style="flex-basis:100%">How to read them</button></div><h3>Wind</h3>
 <label for="iW">Average strength<output id="oW"></output><input type="range" id="iW" min="3" max="24" step="1"></label>
 <label for="iD">Blowing from<output id="oD"></output><input type="range" id="iD" min="0" max="345" step="15"></label><p id="wnote" hidden>Wind direction can change only outside a race, because the course is set for it.</p>
 <div class="seg" id="gust"><button data-g="0">Steady</button><button data-g="0.8">Normal lake</button><button data-g="1.6">Very gusty</button></div>

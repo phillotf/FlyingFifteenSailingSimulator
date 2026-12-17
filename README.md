@@ -1,9 +1,10 @@
-# FlyingFifteenSailingSimulator
-Sail FF15
+# Force of Freedom
+
+A Flying Fifteen sailing game.
 
 A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 13, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 15, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
@@ -42,12 +43,12 @@ Changes are saved in the browser for this web address, and they stay after the s
 
 ### Balance and steering
 
-- Each push on the little stick moves your weight to the next place: left, right or the middle. On the high side it stops where the boat sits flat, then stays right through gusts and small turns. After a big change of course, set it again.
+- There are three places on each side: sitting, leaning out and hanging. Each push on the little stick moves both men one place, and they stay there until you move them. Hold it to go all the way out. Push down for the middle. The green frame under the balance gauge shows the best place.
 - In automatic tacks and gybes you both cross over by yourselves, also when you steer through the turn with the stick.
 - Let go of the stick and the boat stops turning and holds its course. Let go half way through a tack and it finishes the tack.
 - Stopped head to wind? Steer left or right. The crew holds the fok out to windward and trims the sails until you are moving.
 
-**Easy handling** and **Balance stays good once set** can be switched off in the menu under **Help**.
+**Easy handling** can be switched off in the menu under **Help**.
 
 ### The way to the next buoy
 
@@ -76,6 +77,10 @@ Choose on the start screen or in the menu:
 ### Penalty turns
 
 Touch a buoy and you take one turn. Break a right-of-way rule and hit another boat and you take two. A turn is one full circle. Press the tack button and the boat does it, or steer round yourself, always the same way. If you finish without taking your turns you are scored last. Rivals take penalties too. You can switch this off in the menu under **Help**.
+
+### Free sailing
+
+Other boats sail around the lake and yellow buoys are spread over it. Choose how many in the menu under **Free sailing**: none, 2, 5 or 10 boats, and none, 5, 10 or 20 buoys.
 
 ### Replay
 

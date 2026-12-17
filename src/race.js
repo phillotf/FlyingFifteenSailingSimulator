@@ -2,7 +2,7 @@
 const Race = (() => {
   const { wrap, clamp, D, KN, lake, wind } = Sim, BEAT = 44.5 * D, R = 8;
   const NAMES = ['Kestrel', 'Magpie', 'Otter'], COLS = [0xb3211c, 0xd9980f, 0x1d7a45], NUMS = ['3871', '4012', '3954'];
-  const ST = { on: false, boats: [], legs: [], t: 0, course: null, over: false, ev: [], order: [] };
+  const ST = { free: false, extra: [], on: false, boats: [], legs: [], t: 0, course: null, over: false, ev: [], order: [] };
   const emit = (k, d = {}) => ST.ev.push({ k, ...d });
   const vec = (a, c) => { const q = ST.course; return [q.ox + q.ux * a + q.uy * c, q.oy + q.uy * a - q.ux * c]; }; // a = upwind, c = right looking upwind
   const ac = (x, y) => { const q = ST.course, dx = x - q.ox, dy = y - q.oy; return [dx * q.ux + dy * q.uy, dx * q.uy - dy * q.ux]; };
@@ -36,11 +36,25 @@ const Race = (() => {
 
   function entry(sim, name, col, me) { return { sim, name, col, me, leg: 0, t0: 0, sub: 0, cool: 0, done: 0, prev: null, lane: 0, ask: null, stuck: 0, slow: 0, off: 0, avoid: null, offT: 0, dist: 0, splits: [] }; }
   function begin({ me, role, kind, level, count, rivals = 3 }) {
-    layout(); ST.legs = legsFor(kind); ST.t = -count; ST.on = true; ST.over = false; ST.ev = []; ST.role = role; ST.boats = []; ST.order = []; ST.finished = 0;
+    ST.free = false; ST.extra = []; layout(); ST.legs = legsFor(kind); ST.t = -count; ST.on = true; ST.over = false; ST.ev = []; ST.role = role; ST.boats = []; ST.order = []; ST.finished = 0;
     const cs = [10, -6, 20, 2]; // where each aims on the line; first is the player
     const all = [entry(me, 'You', 0x2f6f93, true)]; for (let i = 0; i < rivals; i++) { const s = Sim.make(); s.tune.sail = [84, 91, 99][level] - i * 3; s.C.autoM = s.C.autoJ = true; all.push(entry(s, NAMES[i], COLS[i], false)); }
     all.forEach((b, i) => { const a0 = -44 - i * 2, p = vec(a0, cs[i] + 40); b.aim = cs[i]; b.lane = [40, 28, 46, 34][i]; b.beat = BEAT + [0, .5, -.5, 1][i] * D; b.sim.reset(p[0], p[1], 44.5, .9); b.sim.C.hold = true; b.auto = !me || !b.me || role == 'crew'; b.num = NUMS[i - 1]; ST.boats.push(b); });
   }
+
+  /* Free sailing: boats that cruise about, and buoys spread over the whole lake */
+  const FN = [...NAMES, 'Heron', 'Swift', 'Kingfisher', 'Curlew', 'Teal', 'Dunlin', 'Avocet'], FC = [...COLS, 0x5a3a8c, 0x0f7f8c, 0x1f4fa8, 0xd2d4d0, 0x7a1f3d, 0x3b3f45, 0xc9571a], FS = [...NUMS, '3645', '4051', '3790', '3917', '4033', '3508', '3826'];
+  const spot = (room, near, gap) => { let best = null; for (let k = 0; k < 400; k++) { const x = Math.random() * 1100 - 550, y = Math.random() * 900 - 450; if (lake(x, y) > -room) continue; let m = 1e9; for (const p of near) m = Math.min(m, Math.hypot(p[0] - x, p[1] - y)); if (m > gap && (!best || m > best.m)) best = { m, p: [x, y] }; if (best && (m > 220 || k > 120)) break; } return best && best.p; };
+  function scatter(n, me) { ST.extra = []; const q = ST.course, near = [...Object.values(q.marks), q.pin, q.boat, [me.S.x, me.S.y]]; for (let i = 0; i < n; i++) { const p = spot(16, [...near, ...ST.extra], 22); if (p) ST.extra.push(p); } }
+  function roam({ me, rivals, level }) {
+    const old = ST.free ? ST.boats.filter(b => !b.me) : []; ST.free = true; ST.legs = []; ST.t = 1; ST.ev = []; ST.order = []; const m = entry(me, 'You', 0x2f6f93, true); m.auto = false; ST.boats = [m, ...old.slice(0, rivals)];
+    for (let i = ST.boats.length - 1; i < rivals; i++) { const s = Sim.make(); s.tune.sail = [84, 91, 99][level] - i % 4 * 3; s.C.autoM = s.C.autoJ = true; const b = entry(s, FN[i], FC[i], false); b.num = FS[i]; b.auto = true; b.lane = 45; b.beat = BEAT + (i % 3) * .5 * D; const p = spot(26, ST.boats.map(z => [z.sim.S.x, z.sim.S.y]), 26); if (!p) break; s.reset(p[0], p[1], (Math.random() < .5 ? -1 : 1) * (55 + Math.random() * 90), 1.6); s.C.hold = true; ST.boats.push(b); }
+  }
+  function cruise(b) { // where a free boat is going: a buoy now and then, or just somewhere on the lake
+    const S = b.sim.S; b.goT = (b.goT || 0) + .1; if (b.goal && b.goT < 150 && Math.hypot(b.goal[0] - S.x, b.goal[1] - S.y) > 13) return b.goal; b.goT = 0; const L = [...ST.extra, ...Object.values(ST.course.marks)].filter(p => Math.hypot(p[0] - S.x, p[1] - S.y) > 45); let g = null;
+    if (L.length && Math.random() < .65) { const p = L[Math.random() * L.length | 0], a = Math.random() * 6.283; g = [p[0] + Math.sin(a) * 8, p[1] + Math.cos(a) * 8]; } b.goal = g || spot(24, [[S.x, S.y]], 60) || [S.x, S.y]; return b.goal;
+  }
+  const ROAM = { type: 'roam' };
 
   // aim the boat at a wind angle, tacking or gybing if it is on the other side
   function steerTo(b, th) {
@@ -56,7 +70,7 @@ const Race = (() => {
     C.mode = 'wind'; C.target = th;
   }
   function brain(b, dt) {
-    const S = b.sim.S, C = b.sim.C, leg = ST.legs[b.leg], tw = b.tw = b.tw == null ? b.sim.twdNow() : b.tw + wrap(b.sim.twdNow() - b.tw) * Math.min(1, dt / 2);
+    const S = b.sim.S, C = b.sim.C, leg = ST.free ? ROAM : ST.legs[b.leg], tw = b.tw = b.tw == null ? b.sim.twdNow() : b.tw + wrap(b.sim.twdNow() - b.tw) * Math.min(1, dt / 2);
     b.cool -= dt; if (b.ask) b.ask.t += dt; const s = Math.sign(b.sim.twa()) || 1, [a, c] = ac(S.x, S.y); C.luff = false;
     // stuck head to wind: hold the fok to windward until the bow swings away
     const aw = Math.abs(b.sim.twa()); b.irons = S.u < .5 && aw < 34 * D ? (b.irons || 0) + dt : 0;
@@ -74,7 +88,7 @@ const Race = (() => {
       const p = vec(26, b.aim), th = wrap(tw - Math.atan2(p[0] - S.x, p[1] - S.y)); steerTo(b, s * clamp(Math.abs(th), b.beat, 75 * D)); return;
     }
     if (b.back && a < -9) b.back = false;
-    let T = leg.type == 'start' ? (b.back ? vec(-16, b.aim * .5) : vec(7, b.aim * .8)) : leg.type == 'finish' ? vec(-14, clamp(b.aim * .7, -20, 20)) : b.sub ? leg.Bp : leg.Ap, d = Math.hypot(T[0] - S.x, T[1] - S.y);
+    let T = ST.free ? cruise(b) : leg.type == 'start' ? (b.back ? vec(-16, b.aim * .5) : vec(7, b.aim * .8)) : leg.type == 'finish' ? vec(-14, clamp(b.aim * .7, -20, 20)) : b.sub ? leg.Bp : leg.Ap, d = Math.hypot(T[0] - S.x, T[1] - S.y);
     if (leg.A && b.sub && b.k > 2) { b.sub = 0; T = leg.Ap; d = Math.hypot(T[0] - S.x, T[1] - S.y); }
     if (leg.A && !b.sub && b.k < -1 && (d < 7 || ((S.x - leg.Ap[0]) * (leg.Bp[0] - leg.Ap[0]) + (S.y - leg.Ap[1]) * (leg.Bp[1] - leg.Ap[1]) > 0 && d < 16))) { b.sub = 1; T = leg.Bp; }
     const th = wrap(tw - Math.atan2(T[0] - S.x, T[1] - S.y)), ab = Math.abs(th);
@@ -101,7 +115,7 @@ const Race = (() => {
       const give = o.me && at(o) ? true : sa !== so ? sa < 0 : Math.abs(f) > 6 ? f > 0 : a0 > a1; who = o; gw = give; tmin = t;
       if (give) { const l = cpa(Q.x, Q.y, w, -18 * D)[0], rr = cpa(Q.x, Q.y, w, 18 * D)[0]; off = (l > rr ? -1 : 1) * (b.hail > 0 ? 28 : 18) * D; } else off = 0;
     }
-    const q = ST.course; if (!who || !gw) for (const p of [...Object.values(q.marks), q.pin, q.boat]) { const [dm, t] = cpa(p[0], p[1], [0, 0], 0); if (dm < 3.2 && t < 7 && t > .3) { const l = cpa(p[0], p[1], [0, 0], -15 * D)[0], rr = cpa(p[0], p[1], [0, 0], 15 * D)[0]; off = (l > rr ? -1 : 1) * 16 * D; } }
+    const q = ST.course; if (!who || !gw) for (const p of [...ST.extra, ...Object.values(q.marks), q.pin, q.boat]) { const [dm, t] = cpa(p[0], p[1], [0, 0], 0); if (dm < 3.2 && t < 7 && t > .3) { const l = cpa(p[0], p[1], [0, 0], -15 * D)[0], rr = cpa(p[0], p[1], [0, 0], 15 * D)[0]; off = (l > rr ? -1 : 1) * 16 * D; } }
     b.avoid = who ? { who, give: gw, t: tmin } : null;
     if (Math.abs(b.sim.twa()) < 47 * D && off * sa > 0) off *= .2;      // cannot point any higher
     return off;
@@ -133,7 +147,7 @@ const Race = (() => {
 
   // two boats touched: who had to keep clear?
   function contact(b, o) {
-    if (ST.t < 0 || b.foulT > ST.t || b.done || o.done) return; b.foulT = ST.t + 16; const P = b.sim.S, Q = o.sim.S, s = Math.sign(b.sim.twa()) || 1, z = Math.sign(o.sim.twa()) || 1, at = ST.legs[b.leg] && ST.legs[b.leg].A && b.dist < 30, f = (Q.x - P.x) * Math.sin(P.psi) + (Q.y - P.y) * Math.cos(P.psi), a = ac(P.x, P.y)[0], c = ac(Q.x, Q.y)[0];
+    if (ST.free || ST.t < 0 || b.foulT > ST.t || b.done || o.done) return; b.foulT = ST.t + 16; const P = b.sim.S, Q = o.sim.S, s = Math.sign(b.sim.twa()) || 1, z = Math.sign(o.sim.twa()) || 1, at = ST.legs[b.leg] && ST.legs[b.leg].A && b.dist < 30, f = (Q.x - P.x) * Math.sin(P.psi) + (Q.y - P.y) * Math.cos(P.psi), a = ac(P.x, P.y)[0], c = ac(Q.x, Q.y)[0];
     let mine, why; if (o.slowP > 0) { mine = false; why = ''; } else if (at) { mine = false; why = 'You had room at the buoy.'; } else if (s !== z) { mine = s < 0; why = 'They were on starboard tack.'; } else if (Math.abs(f) > 3.4) { mine = f > 0; why = 'The boat behind keeps clear.'; } else { mine = a > c; why = 'The boat nearer the wind keeps clear.'; }
     if (mine) emit('foul', { b, o, why }); else { if (!(o.slowP > 0)) { o.slowP = 13; emit('foul', { b: o, o: b, why }); } }
   }
@@ -151,14 +165,14 @@ const Race = (() => {
         b.sim.C.shade = Math.max(b.slowP > 0 ? .3 : .6, sh);
       }
       if (b.me) { b.sim.tick(h / 2, true); b.sim.tick(h / 2, true); } else b.sim.tick(h, false);
-      rules(b);
+      if (!ST.free) rules(b);
     }
     for (const b of ST.boats) { // hulls and marks are solid
       const S = b.sim.S; for (const o of ST.boats) if (o !== b) { const dx = S.x - o.sim.S.x, dy = S.y - o.sim.S.y, d = Math.hypot(dx, dy) || 1; if (d < 3) { const k = (3 - d) * .5; S.x += dx / d * k * .5; S.y += dy / d * k * .5; S.u *= .998; if (b.me) { emit('bump', { b: o }); contact(b, o); } } }
-      for (const p of [...Object.values(ST.course.marks), ST.course.pin]) { const dx = S.x - p[0], dy = S.y - p[1], d = Math.hypot(dx, dy) || 1; if (d < 1.5) { S.x += dx / d * (1.5 - d); S.y += dy / d * (1.5 - d); S.u *= .996; if (b.me) { emit('touch'); if (ST.t > 0 && !(b.mkT > ST.t)) { b.mkT = ST.t + 14; emit('hitmark', { b }); } } } }
+      for (const p of [...ST.extra, ...Object.values(ST.course.marks), ST.course.pin]) { const dx = S.x - p[0], dy = S.y - p[1], d = Math.hypot(dx, dy) || 1; if (d < 1.5) { S.x += dx / d * (1.5 - d); S.y += dy / d * (1.5 - d); S.u *= .996; if (b.me) { emit('touch'); if (!ST.free && ST.t > 0 && !(b.mkT > ST.t)) { b.mkT = ST.t + 14; emit('hitmark', { b }); } } } }
     }
-    if (sl) ST.order = [...ST.boats].sort((x, y) => progress(y) - progress(x)); 
+    if (sl && !ST.free) ST.order = [...ST.boats].sort((x, y) => progress(y) - progress(x)); 
   }
-  return { ST, layout, begin, step, vec, ac, NAMES, COLS, R };
+  return { ST, layout, begin, roam, scatter, step, vec, ac, NAMES, COLS, R };
 })();
 /* ---------- END RACE ---------- */
