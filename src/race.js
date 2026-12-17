@@ -13,9 +13,9 @@ const Race = (() => {
     for (let L = 190; L >= 100; L -= 10) {
       let best = null; const wing = [34 + L * .5, -L * .54];
       const need = [[-46, 42, 14], [-46, -30, 14], [0, -36, 14], [0, 40, 14], [34, 0, 26], [34 + L, 0, 34], [...wing, 24], [34 + L * .5, 48, 10], [34 + L * .25, -50, 10], [34 + L * .78, 38, 12], [34 + L * .8, -45, 10]];
-      for (let ox = -380; ox <= 380; ox += 12) for (let oy = -230; oy <= 230; oy += 12) {
-        let m = 1e9; for (const [a, c, k] of need) { m = Math.min(m, -lake(ox + ux * a + uy * c, oy + uy * a - ux * c) - k); if (m < 0 || (best && m <= best.m)) break; }
-        if (m > 0 && (!best || m > best.m)) best = { m, ox, oy };
+      for (let ox = -540; ox <= 540; ox += 14) for (let oy = -430; oy <= 430; oy += 14) { if (lake(ox, oy) > -12) continue;
+        let m = 1e9; for (const [a, c, k] of need) { m = Math.min(m, -lake(ox + ux * a + uy * c, oy + uy * a - ux * c) - k); if (m < 0) break; }
+        const sc = Math.min(m, 34) * 3 - Math.hypot(ox + 70, oy - 170) * .16; if (m > 0 && (!best || sc > best.sc)) best = { m, ox, oy, sc }; // room first, then as near to the club as possible
       }
       if (best) { ST.course = { ...best, ux, uy, L, hw: 34, wing }; break; }
     }
@@ -99,7 +99,7 @@ const Race = (() => {
       const Q = o.sim.S, w = vel(Q), [dm, t] = cpa(Q.x, Q.y, w, 0); if (dm > 5.5 || t >= tmin || Math.hypot(Q.x - P.x, Q.y - P.y) > 45) continue;
       const so = Math.sign(o.sim.twa()) || 1, f = (Q.x - P.x) * Math.sin(P.psi) + (Q.y - P.y) * Math.cos(P.psi), [a1] = ac(Q.x, Q.y);
       const give = o.me && at(o) ? true : sa !== so ? sa < 0 : Math.abs(f) > 6 ? f > 0 : a0 > a1; who = o; gw = give; tmin = t;
-      if (give) { const l = cpa(Q.x, Q.y, w, -18 * D)[0], rr = cpa(Q.x, Q.y, w, 18 * D)[0]; off = (l > rr ? -1 : 1) * 18 * D; } else off = 0;
+      if (give) { const l = cpa(Q.x, Q.y, w, -18 * D)[0], rr = cpa(Q.x, Q.y, w, 18 * D)[0]; off = (l > rr ? -1 : 1) * (b.hail > 0 ? 28 : 18) * D; } else off = 0;
     }
     const q = ST.course; if (!who || !gw) for (const p of [...Object.values(q.marks), q.pin, q.boat]) { const [dm, t] = cpa(p[0], p[1], [0, 0], 0); if (dm < 3.2 && t < 7 && t > .3) { const l = cpa(p[0], p[1], [0, 0], -15 * D)[0], rr = cpa(p[0], p[1], [0, 0], 15 * D)[0]; off = (l > rr ? -1 : 1) * 16 * D; } }
     b.avoid = who ? { who, give: gw, t: tmin } : null;
@@ -131,23 +131,31 @@ const Race = (() => {
     if (b.auto) { b.stuck = Math.hypot(...B) < 26 ? b.stuck + 1 : b.stuck; if (b.stuck > 60 * 45) { b.helped = true; pass(); } }
   }
 
+  // two boats touched: who had to keep clear?
+  function contact(b, o) {
+    if (ST.t < 0 || b.foulT > ST.t || b.done || o.done) return; b.foulT = ST.t + 16; const P = b.sim.S, Q = o.sim.S, s = Math.sign(b.sim.twa()) || 1, z = Math.sign(o.sim.twa()) || 1, at = ST.legs[b.leg] && ST.legs[b.leg].A && b.dist < 30, f = (Q.x - P.x) * Math.sin(P.psi) + (Q.y - P.y) * Math.cos(P.psi), a = ac(P.x, P.y)[0], c = ac(Q.x, Q.y)[0];
+    let mine, why; if (o.slowP > 0) { mine = false; why = ''; } else if (at) { mine = false; why = 'You had room at the buoy.'; } else if (s !== z) { mine = s < 0; why = 'They were on starboard tack.'; } else if (Math.abs(f) > 3.4) { mine = f > 0; why = 'The boat behind keeps clear.'; } else { mine = a > c; why = 'The boat nearer the wind keeps clear.'; }
+    if (mine) emit('foul', { b, o, why }); else { if (!(o.slowP > 0)) { o.slowP = 13; emit('foul', { b: o, o: b, why }); } }
+  }
   let slow = 0;
   function step(h) { // one 1/60 s step for everybody
     ST.t += h; Sim.stepWind(h); slow += h; const sl = slow > .1; if (sl) slow = 0;
     for (const b of ST.boats) {
       if (sl) {
+        if (b.hail > 0) b.hail -= .1;
         if (b.auto && !b.done) { brain(b, .1); const C = b.sim.C, a = b.sim.twa(); C.bear = C.mode == 'wind' && Math.sign(C.target) === Math.sign(a) && Math.abs(C.target) - Math.abs(a) > 13 * D; } else if (b.done && !b.gone) { const p = ac(b.sim.S.x, b.sim.S.y); b.sim.C.luff = p[0] < -38; }
         const o = avoid(b); b.sim.C.off = b.auto && !b.done ? (b.sim.C.off + (o - b.sim.C.off) * .25) : 0;
         let sh = 1; const w = Sim.windAt(b.sim.S.x, b.sim.S.y), V = Math.hypot(...w) || 1; b.shadow = null;
         for (const q of ST.boats) if (q !== b) { const dx = b.sim.S.x - q.sim.S.x, dy = b.sim.S.y - q.sim.S.y, al = (dx * w[0] + dy * w[1]) / V, cr = Math.abs(dx * w[1] - dy * w[0]) / V; if (al > 1 && al < 34) { const k = .27 * (1 - al / 34) * Math.exp(-((cr / (3 + al * .09)) ** 2)); sh -= k; if (k > .09) b.shadow = q; } }
-        b.sim.C.shade = Math.max(.6, sh);
+        if (b.slowP > 0) { b.slowP -= .1; sh *= .42; }
+        b.sim.C.shade = Math.max(b.slowP > 0 ? .3 : .6, sh);
       }
       if (b.me) { b.sim.tick(h / 2, true); b.sim.tick(h / 2, true); } else b.sim.tick(h, false);
       rules(b);
     }
     for (const b of ST.boats) { // hulls and marks are solid
-      const S = b.sim.S; for (const o of ST.boats) if (o !== b) { const dx = S.x - o.sim.S.x, dy = S.y - o.sim.S.y, d = Math.hypot(dx, dy) || 1; if (d < 3) { const k = (3 - d) * .5; S.x += dx / d * k * .5; S.y += dy / d * k * .5; S.u *= .998; if (b.me) emit('bump', { b: o }); } }
-      for (const p of [...Object.values(ST.course.marks), ST.course.pin]) { const dx = S.x - p[0], dy = S.y - p[1], d = Math.hypot(dx, dy) || 1; if (d < 1.5) { S.x += dx / d * (1.5 - d); S.y += dy / d * (1.5 - d); S.u *= .996; if (b.me) emit('touch'); } }
+      const S = b.sim.S; for (const o of ST.boats) if (o !== b) { const dx = S.x - o.sim.S.x, dy = S.y - o.sim.S.y, d = Math.hypot(dx, dy) || 1; if (d < 3) { const k = (3 - d) * .5; S.x += dx / d * k * .5; S.y += dy / d * k * .5; S.u *= .998; if (b.me) { emit('bump', { b: o }); contact(b, o); } } }
+      for (const p of [...Object.values(ST.course.marks), ST.course.pin]) { const dx = S.x - p[0], dy = S.y - p[1], d = Math.hypot(dx, dy) || 1; if (d < 1.5) { S.x += dx / d * (1.5 - d); S.y += dy / d * (1.5 - d); S.u *= .996; if (b.me) { emit('touch'); if (ST.t > 0 && !(b.mkT > ST.t)) { b.mkT = ST.t + 14; emit('hitmark', { b }); } } } }
     }
     if (sl) ST.order = [...ST.boats].sort((x, y) => progress(y) - progress(x)); 
   }

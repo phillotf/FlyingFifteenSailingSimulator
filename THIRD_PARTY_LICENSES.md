@@ -49,3 +49,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Sound recordings (`src/assets/sounds`, also inside `index.html`)
+
+All four are published on freesound.org under Creative Commons 0 (public domain). They were taken from the Blanket project (https://github.com/rafaelmardojai/blanket), then cut, filtered and looped.
+
+| File | Recording |
+|---|---|
+| `lap.mp3` | Boat, by Falcet, https://freesound.org/people/Falcet/sounds/439365/ |
+| `wash.mp3` | Stream, by gluckose, https://freesound.org/people/gluckose/sounds/333987/ |
+| `wind.mp3` | Wind, by felix.blume, https://freesound.org/people/felix.blume/sounds/217506/ |
+| `birds.mp3` | Birds, by kvgarlic, https://freesound.org/people/kvgarlic/sounds/156826/ |
+
+`gurgle.mp3` and `fx.mp3` (hull slaps, sailcloth, ropes, boom) were made for this simulator.

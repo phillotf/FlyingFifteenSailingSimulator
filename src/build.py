@@ -32,9 +32,16 @@ assets = dict(
     manBin=b64("sailors.bin"),
 )
 
+sounds = {
+    name: b64("sounds/%s.mp3" % name)
+    for name in ["lap", "wash", "gurgle", "wind", "birds", "fx"]
+}
+sounds["items"] = json.loads((SRC / "assets" / "sounds" / "fx.json").read_text())
+
 parts = {
     "THREE": text("vendor/three.min.js"),
     "ASSETS": "const ASSETS=" + json.dumps(assets) + ";",
+    "SOUNDS": "const SOUNDS=" + json.dumps(sounds) + ";",
     "SIM": text("sim.js"),
     "RACE": text("race.js"),
     "GFX": text("gfx.js"),

@@ -1,9 +1,9 @@
 # FlyingFifteenSailingSimulator
 Sail FF15
 
-A 3D race lesson for the Flying Fifteen on an inland lake. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
+A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 4, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 7, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
@@ -18,22 +18,48 @@ To sail without internet, download `index.html` and open that instead. It is one
 | Steer | Stick left and right | Left and right arrows |
 | Your weight | Little top stick left and right, or stick back to sit out and forward to come in | A and D |
 | Main sheet | Throttle, full range: forward lets out, back pulls in | W out, S in |
-| Fok sheet | Button 6 in, button 8 out. It stays where you leave it | Up out, down in |
+| Fok sheet | Buttons 5, 6 and 9 in, buttons 7, 8 and 10 out. It stops and stays in the green | Up out, down in |
 | Tack or gybe | Button 1 (trigger) | T |
+| Talk to the crew, or call to another boat | Button 4 | C |
 | Fok to windward | Button 2 | B |
 | Change view | Button 3 | V |
-| Crew trims the fok | Button 4 | |
-| Light, clean or full view | Button 5 | H |
+| Light, clean or full view | Not set | H |
 | Menu | Button 11 | |
 | Pause | Button 12 | P |
+| Look around | Twist the stick, or the rocker on the throttle | Q and E, or drag the picture |
 
 Touch and mouse controls are on the screen when no flight stick is connected.
 
 ### Set up your flight stick
 
-Set the switch on the stick's base to PC before plugging it in. The first time it connects, the simulator asks you to move each control once and learns the full range of the throttle. Open **Menu**, then **Flight stick**, to change any control or how sensitive it is.
+Set the switch on the stick's base to PC before plugging it in, then press the trigger. It works straight away. Move the throttle fully forward and fully back once, and the simulator learns its range.
 
-Your setup is saved in the browser for this web address. It stays after you close the page, and after the simulator is updated. Another browser or computer needs its own setup, or you can copy the settings across from the **Flight stick** page.
+To change a control, open **Flight stick** from the start screen or the menu, press **Change** beside it, then press the button or move the control you want. **Swap** turns it the other way round.
+
+Changes are saved in the browser for this web address, and they stay after the simulator is updated.
+
+### Tack and gybe
+
+Choose on the start screen or in the menu:
+
+- **Automatic:** press the trigger. You call it, the crew answers, then the boat turns and you both cross over. Press twice to turn at once.
+- **By hand:** press the trigger to call it, steer through the turn yourself and move your weight across.
+
+### Penalty turns
+
+Touch a buoy and you take one turn. Break a right-of-way rule and hit another boat and you take two. A turn is one full circle. Press the tack button and the boat does it, or steer round yourself, always the same way. If you finish without taking your turns you are scored last. Rivals take penalties too. You can switch this off in the menu under **Help**.
+
+### Replay
+
+After each race, press **Watch the replay**. It compares every leg with the best rival and lists the moments that cost you time. Press one to jump to it. On the map your track is green where you gained time and red where you lost it.
+
+### Season
+
+Six races, each with its own wind. First place is 1 point and the fewest points win. From race 4 the worst race of each boat does not count. Points and best times are saved in the browser.
+
+### Cameras
+
+**Camera** goes through four views: behind the boat, close up on the tiller and extension, from the helm's eyes, and from above.
 
 ## Change the simulator
 
@@ -48,8 +74,8 @@ Your setup is saved in the browser for this web address. It stays after you clos
 | `src/gfx.js` | Water, sky, trees, boats and cameras |
 | `src/app.js` | Controls, lesson, comments, sound and instruments |
 | `src/page.html` | Layout and styles |
-| `src/assets` | Pictures and the sailors |
+| `src/assets` | Pictures, sounds and the sailors |
 
-The lake and course are made up. This is not a chart of a real lake.
+The outline of the lake was traced from a map picture, so its size and banks are approximate, and there are no depths. Do not use it to find your way. The race course is made up.
 
 Other people's work used here is listed in `THIRD_PARTY_LICENSES.md`.

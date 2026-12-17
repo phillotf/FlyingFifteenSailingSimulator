@@ -56,28 +56,32 @@ const Sim = (() => {
     };
   }
 
-  // ---- lake: invented practice water with a narrow waist
-  const BL = [[-205, 25, 150], [-20, 5, 95], [165, -15, 185]];
-  const lake = (x, y) => { let a = 1e9; for (const [cx, cy, R] of BL) { const d = Math.hypot(x - cx, y - cy) - R, k = 55, h = clamp(.5 + .5 * (a - d) / k, 0, 1); a = a > 1e8 ? d : a * (1 - h) + d * h - k * h * (1 - h); } return a + 5 * Math.sin(x * .031 + y * .02) + 3 * Math.sin(y * .06 - x * .017); };
+  // ---- lake: Lake 16 at South Cerney, traced from a map picture. Metres, x to the east, y to the north
+  const SHORE = [-449,-52,-457,-43,-470,-34,-504,-25,-511,-21,-512,-14,-512,42,-507,52,-490,69,-456,76,-419,90,-383,118,-371,131,-372,148,-402,195,-409,211,-424,278,-420,294,-413,310,-397,327,-370,341,-335,345,-298,363,-257,369,-207,401,-155,420,-140,421,-115,416,-75,390,-40,347,-24,318,-23,312,-25,309,-45,290,-53,258,-67,244,-68,230,-65,223,-54,212,-27,205,3,166,10,160,45,141,68,137,74,132,78,125,79,116,73,110,29,103,11,91,-5,67,-1,46,4,37,19,24,26,21,44,21,69,24,78,28,84,33,115,83,123,85,135,79,142,73,185,15,189,12,202,9,203,5,201,-6,201,-20,209,-36,237,-63,263,-67,268,-69,274,-98,298,-131,304,-133,315,-132,330,-138,347,-139,346,-160,358,-172,383,-210,407,-233,426,-263,441,-278,442,-290,430,-319,430,-329,433,-335,447,-343,457,-344,472,-340,484,-329,491,-326,508,-323,515,-327,530,-352,534,-363,527,-377,513,-384,504,-386,496,-386,480,-371,415,-348,221,-242,26,-141,3,-131,-6,-134,-22,-148,-70,-211,-139,-284,-157,-317,-200,-364,-211,-397,-221,-409,-241,-422,-251,-423,-277,-414,-300,-416,-306,-409,-311,-407,-351,-408,-402,-406,-421,-396,-430,-389,-458,-343,-483,-325,-520,-276,-523,-269,-516,-239,-481,-199,-444,-133,-438,-102,-443,-67], LG = (() => { // distance to the bank on a 5 m grid, below zero on the water
+    const s = 5, x0 = -900, y0 = -760, nx = 361, ny = 305, g = new Float32Array(nx * ny), n = SHORE.length / 2; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * s, y = y0 + j * s; let m = 1e12, inn = false; for (let k = 0; k < n; k++) { const q = (k + 1) % n, ax = SHORE[k * 2], ay = SHORE[k * 2 + 1], bx = SHORE[q * 2], by = SHORE[q * 2 + 1], ex = bx - ax, ey = by - ay; let t = ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - ax - ex * t, dy = y - ay - ey * t, d = dx * dx + dy * dy; if (d < m) m = d; if ((ay > y) !== (by > y) && x < ex * (y - ay) / ey + ax) inn = !inn } g[j * nx + i] = (inn ? -1 : 1) * Math.sqrt(m);
+    } return { s, x0, y0, nx, ny, g };
+  })();
+  const lake = (x, y) => { const G_ = LG, u = clamp((x - G_.x0) / G_.s, 0, G_.nx - 1.001), v = clamp((y - G_.y0) / G_.s, 0, G_.ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * G_.nx + i, g = G_.g; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + G_.nx] * (1 - a) + g[k + G_.nx + 1] * a) * b + 1.1 * Math.sin(x * .11 + y * .06) + .7 * Math.sin(y * .19 - x * .08); };
 
   // ---- wind
   const wind = { tws: 10, twd: 225, gust: 1, t: 0, list: [], shift: 0 };
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const spawn = any => {
-    const a = (wind.twd + 180) * D, gx = Math.sin(a), gy = Math.cos(a), l = any ? rnd() * 800 - 400 : -420, w = (rnd() - .5) * 620;
+    const a = (wind.twd + 180) * D, gx = Math.sin(a), gy = Math.cos(a), l = any ? rnd() * 1100 - 550 : -580, w = (rnd() - .5) * 900;
     return { x: gx * l + gy * w, y: gy * l - gx * w, r: 35 + rnd() * 45, s: rnd() < .72 ? .18 + rnd() * .3 : -.2 - rnd() * .2, age: any ? 9 : 0 };
   };
   function stepWind(dt) {
     const w = wind; w.t += dt; const t = w.t, g = w.gust;
     w.shift = g * (5 * Math.sin(t / 21) + 3 * Math.sin(t / 8.3 + 1) + 1.5 * Math.sin(t / 3.1 + 2));
-    const n = g ? 9 : 0; while (w.list.length < n) w.list.push(spawn(true)); w.list.length = n;
+    const n = g ? 14 : 0; while (w.list.length < n) w.list.push(spawn(true)); w.list.length = n;
     const a = (w.twd + 180 + w.shift) * D, V = w.tws * KN * .9;
-    w.list.forEach((p, i) => { p.x += Math.sin(a) * V * dt; p.y += Math.cos(a) * V * dt; p.age += dt; if (p.x * Math.sin(a) + p.y * Math.cos(a) > 460) w.list[i] = spawn(false); });
+    w.list.forEach((p, i) => { p.x += Math.sin(a) * V * dt; p.y += Math.cos(a) * V * dt; p.age += dt; if (p.x * Math.sin(a) + p.y * Math.cos(a) > 600) w.list[i] = spawn(false); });
   }
   function windAt(x, y) { // returns velocity vector (where the air goes) at sail height
     const w = wind, a0 = (w.twd + w.shift) * D, ux = Math.sin(a0), uy = Math.cos(a0); let k = 1, turn = 0;
     for (const p of w.list) { const dx = x - p.x, dy = y - p.y, e = Math.exp(-(dx * dx + dy * dy) / (p.r * p.r)) * Math.min(1, p.age / 5); k += e * p.s * w.gust; turn += e * 7 * w.gust * clamp((dx * uy - dy * ux) / p.r, -1, 1) * Math.sign(p.s); }
-    let sh = 1; for (let d = 12; d <= 84; d += 12) if (lake(x + ux * d, y + uy * d) > 0) { sh = .5 + .5 * (d - 12) / 84; break; } // trees on the windward bank
+    let sh = 1; for (let d = 12; d <= 84; d += 12) if (lake(x + ux * d, y + uy * d) > 0) { sh = .76 + .24 * (d - 12) / 84; break; } // a little shelter by the windward bank: this lake has no tree banks
     const s = w.tws * KN * k * sh, a = a0 - turn * D;
     return [-Math.sin(a) * s, -Math.cos(a) * s];
   }
@@ -85,7 +89,7 @@ const Sim = (() => {
   // ---- one boat
   function make(tune = { ...TUNE0 }) {
   const S = { x: -60, y: 0, psi: 315 * D, u: 2, v: 0, r: 0, phi: 0, p: 0, side: 1, dm: 0, dj: 0, yc: 0, yh: 0, rud: 0, main: .45, jib: .45 };
-  const C = { steer: 0, hand: false, hold: true, autoM: false, autoJ: false, backed: false, target: null, mode: 'course', man: 0, int: 0, autoB: true, balAll: false, bal: 0, luff: false, bear: false, off: 0, shade: 1, swap: false };
+  const C = { steer: 0, hand: false, hold: true, autoM: false, autoJ: false, backed: false, target: null, mode: 'course', man: 0, int: 0, autoB: true, balAll: false, bal: 0, luff: false, bear: false, off: 0, shade: 1, swap: false, spin: 0 };
   const O = { best: .5, bm: [0, 1], bestJ: .5, bj: [0, 1], live: false };
   const out = { aws: 0, awa: 0, am: 10, aj: 10, drive: 0, side: 0, res: 0, leeway: 0, shore: -50, kn: 0, bal: 0 }; let gT = 0, wT = 0, W = [0, 0];
   const look = () => { const w = windAt(S.x, S.y); W = [w[0] * C.shade, w[1] * C.shade]; };
@@ -105,6 +109,7 @@ const Sim = (() => {
   }
   const wF = { d: null };
   function helm(dt) {
+    if (C.spin) return C.spin * (Math.abs(S.r) > .75 ? .55 : 1);
     if (C.hand) return C.steer;
     if (!C.hold && !C.man) return 0;
     if (C.target == null) setHold();
@@ -198,6 +203,6 @@ const Sim = (() => {
     look(); report();
     return { S, C, O, out, tune, tick, report, reset, setHold, turnThrough, twa, twdNow, guide };
   }
-  return { make, wind, stepWind, windAt, lake, mainAngle, jibAngle, clamp, wrap, D, KN, BL, BOAT, TUNE0 };
+  return { make, wind, stepWind, windAt, lake, mainAngle, jibAngle, clamp, wrap, D, KN, SHORE, BOAT, TUNE0 };
 })();
 /* ---------- END PHYSICS ---------- */
