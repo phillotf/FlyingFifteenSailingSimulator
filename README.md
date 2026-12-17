@@ -3,7 +3,7 @@ Sail FF15
 
 A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 8, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 9, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
@@ -16,17 +16,18 @@ To sail without internet, download `index.html` and open that instead. It is one
 | Action | Flight stick, standard setup (T.Flight Hotas X) | Keyboard |
 |---|---|---|
 | Steer | Stick left and right | Left and right arrows |
-| Your weight | Little top stick left and right, or stick back to sit out and forward to come in | A and D |
+| Your weight left or right | Little top stick left or right | A and D |
+| Your weight to the middle | Little top stick down | X |
 | Main sheet | Throttle, full range: forward lets out, back pulls in | W out, S in |
 | Fok sheet | Buttons 5, 6 and 9 in, buttons 7, 8 and 10 out. It stops and stays in the green | Up out, down in |
 | Tack or gybe | Button 1 (trigger) | T |
 | Talk to the crew, or call to another boat | Button 4 | C |
 | Fok to windward | Button 2 | B |
-| Change view | Button 3 | V |
+| Change camera | Button 3 | V |
 | Light, clean or full view | Not set | H |
 | Menu | Button 11 | |
 | Pause | Button 12 | P |
-| Look around | Twist the stick, or the rocker on the throttle | Q and E, or drag the picture |
+| Look around | Twist the stick | Q and E, or drag the picture |
 
 Touch and mouse controls are on the screen when no flight stick is connected.
 
@@ -36,11 +37,11 @@ Set the switch on the stick's base to PC before plugging it in, then press the t
 
 To change a control, open **Flight stick** from the start screen or the menu, press **Change** beside it, then press the button or move the control you want. **Swap** turns it the other way round.
 
-Changes are saved in the browser for this web address, and they stay after the simulator is updated.
+Changes are saved in the browser for this web address, and they stay after the simulator is updated. Your last choices on the start screen are kept too, and the big button starts what you played last.
 
 ### Balance and steering
 
-- Push your weight towards the high side and hold it. It stops by itself where the boat sits flat, then stays right through gusts and small turns. After a big change of course, set it again.
+- Each push on the little stick moves your weight to the next place: left, right or the middle. On the high side it stops where the boat sits flat, then stays right through gusts and small turns. After a big change of course, set it again.
 - In automatic tacks and gybes you both cross over by yourselves, also when you steer through the turn with the stick.
 - Let go of the stick and the boat stops turning and holds its course. Let go half way through a tack and it finishes the tack.
 - Stopped head to wind? Steer left or right. The crew holds the fok out to windward and trims the sails until you are moving.
