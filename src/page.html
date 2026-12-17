@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flying Fifteen simulator</title>
+<meta name="claude:search" content="A photorealistic 3D sailing race lesson for the Flying Fifteen keelboat on an inland lake. The sailor is helm, crew or both, against three rival boats round numbered buoys, and plays with a flight stick and throttle, keyboard, mouse or touch. A leg window says which leg it is and what to do, a level indicator shows heel and balance, and a dial, wind tape and course map show the wind and the next buoy. Live spoken comments, sound, free sailing and boat tuning. Sailing game, regatta trainer, HOTAS joystick sim.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4f6f3;--glass:#0a1c22b8;--edge:#ffffff26;--dim:#bfd0d2;--buoy:#ff7a35;--wind:#ffe04a;--good:#7fe79a;--paper:#f7f5ec;--deep:#0d2a31;--num:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#0d2a31;color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:600 16px/1.05 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color:var(--paper)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--buoy);outline-offset:2px}
+#root{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#6f9cc0,#c9dbe2 50%,#33565c 51%,#14343b)}
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="root">
+<section id="scene" aria-label="View of the race"></section>
+<style>
+#scene{position:absolute;inset:0}
+#load{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;z-index:9;color:#fff;text-shadow:0 2px 12px #0d2a31}
+#load h1{font:700 clamp(38px,7vw,72px)/1 var(--num);margin:0}#load p{margin:0;font-size:18px}#bar{width:min(320px,70vw);height:6px;border-radius:3px;background:#ffffff40;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--wind);transition:width .4s}
+</style>
+<div id="load"><h1>Flying Fifteen</h1><p id="lt">Getting the lake ready</p><div id="bar"><i></i></div></div>
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}#hud.on{opacity:1}
+#hud button,#hud .track,#hud .pad{pointer-events:auto}
+/* leg window */
+#leg{position:absolute;left:12px;top:12px;width:322px;padding:11px 14px 12px}
+#leg h2{font:700 25px/1.02 var(--num);margin:7px 0 2px}#leg p{margin:0;font-size:15px;line-height:1.3;color:#dfe8e8}
+#steps{display:flex;gap:4px}#steps i{flex:1;font:600 13px/1 Barlow,sans-serif;font-style:normal;color:var(--dim);text-align:center;border-top:4px solid #ffffff33;padding-top:5px;white-space:nowrap;overflow:hidden}#steps i.d{border-color:var(--good)}#steps i.n{border-color:var(--buoy);color:#fff}
+#jobs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}#jobs li{display:grid;grid-template-columns:20px 1fr;font-size:15px;line-height:1.25;color:var(--dim)}#jobs li::before{content:"";width:11px;height:11px;border-radius:50%;border:2px solid #ffffff66;margin-top:3px}#jobs li.n{color:#fff;font-weight:600}#jobs li.n::before{border-color:var(--buoy);background:var(--buoy)}#jobs li.d::before{border-color:var(--good);background:var(--good)}#jobs li.d{color:var(--good)}
+#leg footer{display:flex;gap:18px;margin-top:9px;padding-top:8px;border-top:1px solid var(--edge)}#leg footer div{font-size:13px;line-height:1.1;color:var(--dim)}#leg footer b{display:block;font:700 22px/1 var(--num);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* top centre: wind tape and speed */
+#tape{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(440px,36vw);height:66px;overflow:hidden}#tape canvas,#level canvas,#dial canvas,#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#top{position:absolute;right:12px;top:12px;display:flex;gap:6px}#top button{padding:0 11px;font-size:15px}
+#sp{position:absolute;right:12px;top:66px;padding:8px 14px;display:flex;gap:18px}#sp div{font-size:13px;line-height:1.1;color:var(--dim)}#sp b{display:block;font:700 34px/.95 var(--num);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* bottom row */
+#dial{position:absolute;left:12px;bottom:12px;width:196px;height:212px}
+#trim{position:absolute;left:216px;bottom:12px;width:126px;height:212px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 10px;text-align:center}#trim div{display:grid;grid-template-rows:auto 1fr auto;gap:5px}#trim h3{font:700 18px/1 var(--num);margin:0}#trim span{font:600 13px/1.05 Barlow,sans-serif;min-height:27px;display:grid;place-items:center}
+.ga{position:relative;width:26px;margin:auto;height:100%;border-radius:8px;background:#00000059}.ga u{position:absolute;left:0;right:0;border-radius:6px;background:#7fe79a8c;outline:2px solid var(--good)}.ga s{position:absolute;left:-6px;right:-6px;height:6px;margin-top:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #0a1c22}
+#level{position:absolute;right:198px;bottom:12px;width:330px;height:170px}
+#map{position:absolute;right:12px;bottom:12px;width:176px;height:228px;overflow:hidden}
+#coach{position:absolute;left:calc(50% - 92px);bottom:22px;transform:translateX(-50%);width:max-content;max-width:min(520px,33vw);padding:8px 18px;text-align:center;text-wrap:balance;font-size:20px;line-height:1.25}#coach:empty{display:none}#coach b{color:var(--wind);font-weight:600}#coach.helm b{color:#ffa77c}#coach.race b{color:#9fd8ff}
+#count{position:absolute;left:0;right:0;top:20%;text-align:center;font:700 120px/1 var(--num);color:#fff;text-shadow:0 4px 24px #0a1c22}
+#tag,.nm{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}#tag{background:var(--buoy);color:#1f0c00;border-radius:9px;padding:3px 11px;font:700 22px/1.1 var(--num)}.nm{font:600 14px/1 Barlow,sans-serif;background:#0a1c22a8;border-radius:6px;padding:4px 8px}
+/* touch controls */
+.rope{position:absolute;top:12px;bottom:12px;width:92px;display:none;grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px;text-align:center;touch-action:none;padding:8px 8px}
+#main{left:8px}#fok{right:8px}.rope h2{font:700 20px/1 var(--num);margin:0}
+.track{position:relative;border-radius:12px;background:#0000004d;border:1px solid var(--edge);cursor:ns-resize;touch-action:none;overflow:hidden}
+.track i{position:absolute;left:50%;top:0;width:12px;margin-left:-6px;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,var(--c) 0 5px,#f7f5ec 5px 10px)}
+.track u{position:absolute;left:4px;right:4px;background:#7fe79a4d;border:2px solid var(--good);border-radius:8px}
+.track s{position:absolute;left:8px;right:8px;height:30px;margin-top:-15px;border-radius:9px;background:linear-gradient(#fffdf4,#cfccbd);box-shadow:0 3px 0 #0006}
+.track em{position:absolute;right:7px;font:500 13px/1 Barlow,sans-serif;color:var(--dim);pointer-events:none}.track em:first-of-type{top:7px}.track em:last-of-type{bottom:7px}
+.rope.auto .track{opacity:.6}.say{font:600 14px/1.05 Barlow,sans-serif;min-height:15px}.say.ok,#trim .ok{color:var(--good)}.say.no,#trim .no{color:#ffc09f}.rope button{min-height:40px;padding:0 2px;font-size:14px}
+#low{position:absolute;display:none;gap:6px;bottom:8px;left:108px;right:108px;height:54px}
+#low button{flex:0 0 78px;padding:0 4px;font-size:15px}.pad{position:relative;flex:1;border-radius:14px;background:var(--glass);border:1px solid var(--edge);touch-action:none;cursor:ew-resize;overflow:hidden}
+.pad span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--dim);font-size:13px;pointer-events:none}
+.pad u{position:absolute;top:3px;bottom:3px;width:84px;border:2px solid var(--good);background:#7fe79a40;border-radius:11px}
+.pad b{position:absolute;top:5px;bottom:5px;left:50%;width:66px;margin-left:-33px;border-radius:11px;background:linear-gradient(#ff9256,#ea5a1e);color:#1f0c00;display:grid;place-items:center;font:700 17px/1 var(--num);pointer-events:none}.pad.w b{background:linear-gradient(#fffdf4,#cfccbd);color:#14343b}
+#turn.call{background:var(--wind);color:#1c2608;border-color:var(--wind);animation:pulse .5s infinite alternate}@keyframes pulse{to{background:#fff6b8}}
+/* touch: ropes at the thumbs, instruments shrink */
+.touch .rope{display:grid}.touch #low{display:flex}.touch #trim{display:none}
+.touch #leg{left:108px;top:10px}.touch #top{right:108px}.touch #sp{right:108px}.touch #dial{left:108px;bottom:70px;width:150px;height:164px}.touch #map{right:108px;bottom:70px;width:118px;height:152px}.touch #level{bottom:70px;right:236px;width:236px;height:118px}.touch #coach{left:50%;bottom:76px;max-width:30vw}.touch #tape{left:47%;width:24vw}@media (max-width:1230px){.touch #tape{display:none}}
+/* small sideways phone */
+.land #leg{width:232px;padding:7px 10px 8px;top:8px}.land #leg p,.land #jobs li:not(.n){display:none}.land #leg h2{font-size:20px;margin:5px 0 0}.land #steps i{font-size:0;padding-top:0}.land #jobs{margin-top:4px}.land #leg footer{margin-top:5px;padding-top:5px;gap:14px}.land #leg footer b{font-size:19px}
+.land #tape{display:none}.land #top{top:8px;gap:4px}.land #top button{padding:0 7px;font-size:14px;min-height:40px}.land #sp{top:54px;padding:5px 10px;gap:12px}.land #sp b{font-size:25px}.land #dial{width:118px;height:130px;bottom:68px}.land #map{width:92px;height:118px;bottom:68px}.land #level{width:176px;height:94px;bottom:68px;right:206px}.land #coach{bottom:auto;top:108px;font-size:16px;padding:5px 12px;left:auto;right:108px;transform:none;max-width:38vw}.land #count{font-size:76px;top:24%}.land .rope{top:8px;bottom:8px}
+/* upright phone */
+.port #leg{left:8px;right:8px;width:auto;top:8px;padding:8px 12px}.port #leg p{display:none}.port #jobs li:not(.n){display:none}.port #steps i{font-size:0;padding-top:0}.port #tape{display:none}.port #top{top:auto;bottom:calc(46% + 8px);right:8px;display:grid}.port #sp{top:auto;right:auto;left:8px;bottom:calc(46% + 8px);padding:6px 10px;gap:12px}.port #sp b{font-size:26px}
+.port .rope{top:auto;bottom:82px;height:calc(46% - 90px)}.port #low{left:8px;right:8px}.port #dial{left:50%;transform:translateX(-50%);bottom:calc(82px + 118px);width:170px;height:calc(46% - 210px);min-height:130px}.port #level{bottom:82px;width:186px;height:112px;right:auto;left:50%;transform:translateX(-50%)}.port #map{display:none}.port #coach{bottom:calc(46% + 64px);left:38%;max-width:70vw;font-size:17px}.port #low button{flex-basis:74px;font-size:13px}
+@media (max-width:1150px){#hud:not(.touch) #leg{width:270px}#hud:not(.touch) #level{width:250px;height:140px;right:160px}#hud:not(.touch) #dial{width:160px;height:176px}#hud:not(.touch) #trim{left:180px;height:176px;width:112px}#hud:not(.touch) #map{width:140px;height:182px}#hud:not(.touch) #coach{bottom:200px;left:50%}}
+</style>
+<main id="hud">
+ <section id="leg" class="g" aria-label="This leg"><div id="steps"></div><h2 id="lh"></h2><p id="lp"></p><ol id="jobs"></ol><footer><div><b id="ld">0 m</b><span id="ln">to buoy</span></div><div><b id="lt2">0:00</b>leg time</div><div><b id="lq">1st</b>place</div></footer></section>
+ <div id="tape" class="g"><canvas></canvas></div>
+ <div id="top"><button id="stick">Flight stick</button><button id="view">View</button><button id="snd">Sound</button><button id="pause" aria-pressed="false">Pause</button><button id="open">Menu</button></div>
+ <div id="sp" class="g"><div><b id="rK">0.0</b>knots</div><div><b id="rA">0°</b><span id="rS">wind</span></div></div>
+ <div id="count"></div><div id="tag" hidden></div>
+ <section id="dial" class="g" aria-label="Boat from above with sails, wind and next buoy"><canvas id="plan"></canvas></section>
+ <section id="trim" class="g" aria-label="Sail trim"><div><h3>Main</h3><div class="ga" id="gM"><u></u><s></s></div><span></span></div><div><h3>Fok</h3><div class="ga" id="gJ"><u></u><s></s></div><span></span></div></section>
+ <section id="level" class="g" aria-label="Level indicator"><canvas></canvas></section>
+ <section id="map" class="g" aria-label="Course map"><canvas></canvas></section>
+ <div id="coach" class="g" role="status"></div>
+ <section class="rope g" id="main" style="--c:#d8342b"><h2>Main</h2><div class="track" id="tM" role="slider" tabindex="0" aria-label="Mainsheet" aria-valuemin="0" aria-valuemax="100"><em>out</em><em>in</em><u></u><i></i><s></s></div><div class="say"></div><button id="aM" aria-pressed="false">By hand</button></section>
+ <section class="rope g" id="fok" style="--c:#2466b8"><h2>Fok</h2><div class="track" id="tJ" role="slider" tabindex="0" aria-label="Fok sheet" aria-valuemin="0" aria-valuemax="100"><em>out</em><em>in</em><u></u><i></i><s></s></div><div class="say"></div><button id="aJ" aria-pressed="false">By hand</button></section>
+ <div id="low"><button id="turn">Tack</button><section class="pad" id="pad" role="slider" tabindex="0" aria-label="Steering" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span><small id="sL">Left</small><small id="sR">Right</small></span><b>Steer</b></section><section class="pad w" id="wpad" role="slider" tabindex="0" aria-label="Your weight, left to right" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span><small>Left side</small><small>Right side</small></span><u hidden></u><b>Weight</b></section><button id="back" aria-pressed="false">Fok to windward</button></div>
+</main>
+<style>
+#card{position:absolute;inset:0;display:grid;place-items:center;background:#0a1c2266;padding:10px;overflow:auto;z-index:5}
+#card>div{background:var(--paper);color:var(--deep);border-radius:18px;padding:18px 24px;width:min(760px,100%);box-shadow:0 20px 70px #0009}#card.slim>div{width:min(600px,100%)}
+#card h1{font:700 36px/1 var(--num);margin:0 0 6px}#card p{margin:0 0 8px;max-width:64ch}
+#card ol{margin:6px 0 14px;padding:0;list-style:none;display:grid;gap:7px}#card li{display:grid;grid-template-columns:26px 1fr;font-weight:600;line-height:1.3}#card li::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--buoy);margin-top:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 24px;margin-bottom:12px}.pair h3,#set h3{font:700 20px/1 var(--num);margin:10px 0 6px}
+#card button,#set button{background:#fff;color:var(--deep);border-color:#8aa7a8}#card button[aria-pressed=true],#set button[aria-pressed=true]{background:var(--deep);color:#fff}#card .go{background:#e9541a;border-color:#e9541a;color:#1d0900}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 70px;padding:0 6px}#card .pair .seg{flex-wrap:nowrap}#card .pair .seg button{flex:1 1 0}#card .acts{position:sticky;bottom:-10px;background:var(--paper);padding:8px 0 2px}
+.land #card{padding:6px}.land #card>div{padding:10px 18px}.land #card h1{font-size:27px}.land .pair{margin-bottom:2px;grid-template-columns:repeat(2,minmax(0,1fr))}.land .pair h3{margin:6px 0 5px;font-size:18px}.land #card p{line-height:1.3}.land #card li{line-height:1.25}
+#card table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:15px}#card td,#card th{padding:5px 6px 5px 0;text-align:left;border-bottom:1px solid #0d2a3126}#card th{font-weight:600}
+#pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 22px;margin:8px 0 12px}#pd>div{display:grid;grid-template-columns:minmax(0,1fr) 74px auto;gap:10px;align-items:center;border-bottom:1px solid #0d2a3122;padding:6px 0}#pd b{font-weight:600;display:block;line-height:1.2}#pd small{font-size:13px;line-height:1.2;display:block}#pd i{height:12px;border-radius:6px;background:#0d2a3122;position:relative;overflow:hidden}#pd i s{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;border-radius:6px;background:#e9541a}#pd .b{display:flex;gap:4px}#pd button{min-height:38px;padding:0 9px;font-size:14px}#pst{font-weight:600}
+#set{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);overflow:auto;background:var(--paper);color:var(--deep);border-radius:18px 0 0 18px;padding:14px 18px 24px;box-shadow:0 0 60px #0009;z-index:4}
+.port #set{top:auto;max-height:62%;border-radius:18px 18px 0 0}
+#set header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--paper);padding:6px 0;z-index:1}#set h2{font:700 30px/1 var(--num);margin:0}#set h3{margin:22px 0 8px}#set p{margin:4px 0 10px}
+#set label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:8px 0 0}#set output{font:700 19px/1 var(--num)}#set input[type=range]{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:#d94f16}
+#nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}#nums div{font-size:14px}#nums b{display:block;font:700 23px/1.1 var(--num);font-variant-numeric:tabular-nums}
+</style>
+<aside id="set" hidden aria-label="Menu"><header><h2>Menu</h2><button id="close">Done</button></header>
+<div class="seg"><button id="again">New race</button><button id="stick2">Flight stick</button><button id="full">Full screen</button><button id="side">Turn sideways</button></div>
+<h3>Picture</h3><div class="seg" id="qual"><button data-q="-1">Automatic</button><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button><button data-q="3">Best</button></div><p id="fps" style="margin-top:6px"></p>
+<h3>Wind</h3>
+<label for="iW">Average strength<output id="oW"></output><input type="range" id="iW" min="3" max="24" step="1"></label>
+<label for="iD">Blowing from<output id="oD"></output><input type="range" id="iD" min="0" max="345" step="15"></label><p id="wnote" hidden>Wind direction can change only outside a race, because the course is set for it.</p>
+<div class="seg" id="gust"><button data-g="0">Steady</button><button data-g="0.8">Normal lake</button><button data-g="1.6">Very gusty</button></div>
+<h3>Help and sound</h3><div class="seg" id="help"></div>
+<h3>Live numbers</h3><div id="nums"></div>
+<h3>Tune the boat</h3><p>Change these until it feels like your Fifteen. 100% is my starting estimate.</p><div id="tune"></div>
+<div class="seg" style="margin-top:14px"><button id="copy">Copy my tuning</button><button id="def">Back to standard</button></div>
+<p style="margin-top:20px">The lake and course are made up. They are not a chart of a real lake. There is no spinnaker in this version. Trees made with ez-tree by Daniel Greenheck (MIT licence).</p></aside>
+<section id="card" role="dialog" aria-modal="true" hidden><div></div></section>
+</div>
+<script>/*THREE*/</script>
+<script>/*ASSETS*/</script>
+<script>
+/*SIM*/
+/*RACE*/
+/*GFX*/
+</script>
+<script>
+/*APP*/
+</script></body></html>
