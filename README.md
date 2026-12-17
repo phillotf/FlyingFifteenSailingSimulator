@@ -3,25 +3,37 @@ Sail FF15
 
 A 3D race lesson for the Flying Fifteen on an inland lake. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
+Version 4, 17 December 2026. The version is also shown at the bottom of the start screen.
+
 ## Play
 
-Download `index.html` and open it in Chrome or Edge. It is one file and needs nothing installed. Without internet it still works, only with a plainer font.
+Open https://phillotf.github.io/FlyingFifteenSailingSimulator/ in Chrome or Edge.
+
+To sail without internet, download `index.html` and open that instead. It is one file and needs nothing installed. Only the font looks plainer offline.
 
 ## Controls
 
-| Action | Flight stick (T.Flight Hotas X) | Keyboard |
+| Action | Flight stick, standard setup (T.Flight Hotas X) | Keyboard |
 |---|---|---|
 | Steer | Stick left and right | Left and right arrows |
-| Your weight | Stick back sits out, forward comes in | A and D |
-| Main sheet | Throttle forward lets out, back pulls in | W out, S in |
-| Fok sheet | Throttle rocker or stick twist | Up out, down in |
-| Tack or gybe | Trigger | T |
-| Fok to windward | L1 | B |
-| Change view | R3 | V |
-| Pause | ST | P |
-| Look around | Hat | |
+| Your weight | Little top stick left and right, or stick back to sit out and forward to come in | A and D |
+| Main sheet | Throttle, full range: forward lets out, back pulls in | W out, S in |
+| Fok sheet | Button 6 in, button 8 out. It stays where you leave it | Up out, down in |
+| Tack or gybe | Button 1 (trigger) | T |
+| Fok to windward | Button 2 | B |
+| Change view | Button 3 | V |
+| Crew trims the fok | Button 4 | |
+| Light, clean or full view | Button 5 | H |
+| Menu | Button 11 | |
+| Pause | Button 12 | P |
 
-Touch and mouse controls are on the screen when no flight stick is connected. Set the switch on the stick's base to PC before plugging it in. Open **Flight stick** in the simulator to test, swap or change any control.
+Touch and mouse controls are on the screen when no flight stick is connected.
+
+### Set up your flight stick
+
+Set the switch on the stick's base to PC before plugging it in. The first time it connects, the simulator asks you to move each control once and learns the full range of the throttle. Open **Menu**, then **Flight stick**, to change any control or how sensitive it is.
+
+Your setup is saved in the browser for this web address. It stays after you close the page, and after the simulator is updated. Another browser or computer needs its own setup, or you can copy the settings across from the **Flight stick** page.
 
 ## Change the simulator
 

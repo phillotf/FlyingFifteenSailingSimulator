@@ -108,6 +108,7 @@ const Sim = (() => {
     if (C.hand) return C.steer;
     if (!C.hold && !C.man) return 0;
     if (C.target == null) setHold();
+    if (C.man) { if ((C.manT = (C.manT || 0) + dt) > 11) { C.man = 0; setHold(); } } else C.manT = 0; // a failed turn gives up
     let e; if (C.mode === 'wind') {
       const now = twdNow(); wF.d = wF.d == null ? now : wF.d + wrap(now - wF.d) * Math.min(1, dt / 1.2);
       e = wrap(wF.d - C.target - S.psi);
