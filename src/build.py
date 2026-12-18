@@ -23,6 +23,7 @@ def picture(name):
 
 assets = dict(
     sky=picture("sky.webp"),
+    skyR=picture("sky_river.webp"),
     treeA=picture("trees_a.webp"),
     treeB=picture("trees_b.webp"),
     reeds=picture("reeds.webp"),

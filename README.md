@@ -4,13 +4,21 @@ A Flying Fifteen sailing game.
 
 A 3D race lesson for the Flying Fifteen on Lake 16 at South Cerney, on board Force of Freedom, 3366. Sail as helm, crew or both against three rival boats, with live comments, a leg window and a level indicator.
 
-Version 15, 17 December 2026. The version is also shown at the bottom of the start screen.
+Version 16, 17 December 2026. The version is also shown at the bottom of the start screen.
 
 ## Play
 
 Open https://phillotf.github.io/FlyingFifteenSailingSimulator/ in Chrome or Edge.
 
 To sail without internet, download `index.html` and open that instead. It is one file and needs nothing installed. Only the font looks plainer offline.
+
+## Evening on the Avon
+
+A second, relaxed scenario: a solo evening sail on the River Avon by Eckington Bridge at sunset, in a gaff-rigged Skipper 14 with a blue hull and a red sail. There is only the main sail and no crew, and there is no race. Narrowboats, a motor cruiser, kayaks, a canoe and paddleboarders keep to their side of the river. Swans, ducks, a heron, swallows and passing geese are on the water and in the sky.
+
+Press **River Avon** on the start screen to go there, and **Lake 16, racing** to come back. The game remembers the last place you sailed. You can also open the river directly with `?world=river` at the end of the address.
+
+The bridge is too low for the mast, so the river is open from the bridge up to the boom above Eckington Weir, about 1.3 km. Against the 8 knot wind it takes about 12 minutes to reach the weir, and far less to drift back down. The river is slow, flowing west at about 0.2 metres per second, fastest in the middle. The shape of the river is drawn to look like the real place, not traced from a map.
 
 ## Controls
 

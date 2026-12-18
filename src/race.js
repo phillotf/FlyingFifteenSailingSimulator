@@ -9,6 +9,7 @@ const Race = (() => {
 
   /* Fit the biggest triangle the water allows for this wind: line, leeward mark 3, windward mark 1, wing mark 2 */
   function layout() {
+    if (RIVER) { const th = wind.twd * D, ux = Math.sin(th), uy = Math.cos(th), p = Sim.RIV.at(Sim.RIV.sB + 60); ST.course = { m: 30, sc: 0, ox: p.x, oy: p.y, ux, uy, L: 100, hw: 34, wing: [84, -54] }; const q = ST.course; q.marks = { 1: vec(134, 0), 2: vec(84, -54), 3: vec(34, 0) }; q.pin = vec(0, -34); q.boat = vec(0, 34); return q }
     const th = wind.twd * D, ux = Math.sin(th), uy = Math.cos(th);
     for (let L = 190; L >= 100; L -= 10) {
       let best = null; const wing = [34 + L * .5, -L * .54];

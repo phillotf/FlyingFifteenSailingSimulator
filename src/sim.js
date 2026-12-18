@@ -2,6 +2,7 @@
 Axes: x east, y north (metres). psi = heading clockwise from north (rad).
 Body: u forward, v to starboard (m/s), r yaw rate clockwise, phi heel to starboard, p roll rate.
 beta = apparent wind angle, + when the wind comes from starboard. Boom angle + = boom to port. */
+const WORLD = (() => { let w = ''; try { w = new URLSearchParams(location.search).get('world') || '' } catch (e) { } if (!w) try { const m = /fof-world=(\w+)/.exec(window.name || ''); if (m) w = m[1] } catch (e) { } if (!w) try { w = localStorage.getItem('fof-world') || '' } catch (e) { } return w == 'river' ? 'river' : 'lake' })(), RIVER = WORLD == 'river';
 const Sim = (() => {
   const D = Math.PI / 180, KN = 0.514444, RA = 1.225, RW = 1000, G = 9.81;
   const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -9,8 +10,8 @@ const Sim = (() => {
   const lerpT = (X, Y, x) => { if (x <= X[0]) return Y[0]; for (let i = 1; i < X.length; i++) if (x <= X[i]) return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); return Y[Y.length - 1]; };
 
   // Boat data: class dimensions; coefficients are estimates to be tuned on the water
-  const BOAT = { hull: 305, main: 10.0, jib: 3.9, mastX: 0.77, stayX: 2.45, zMain: 3.2, zJib: 2.0, twM: 5 * D, twJ: 4 * D };
-  const TUNE0 = { crew: 165, sail: 100, drag: 100, keel: 100, rudder: 100, mast: 0 };
+  const BOAT = RIVER ? { hull: 150, main: 9.3, jib: .001, mastX: 0.77, stayX: 2.45, zMain: 2.75, zJib: 2.0, twM: 6 * D, twJ: 4 * D } : { hull: 305, main: 10.0, jib: 3.9, mastX: 0.77, stayX: 2.45, zMain: 3.2, zJib: 2.0, twM: 5 * D, twJ: 4 * D };
+  const TUNE0 = { crew: RIVER ? 85 : 165, sail: 100, drag: 100, keel: 100, rudder: 100, mast: 0 };
 
   // Sail lift and drag against angle of attack (degrees)
   const TA = [0, 4, 8, 12, 16, 20, 25, 30, 40, 50, 60, 75, 90];
@@ -57,12 +58,27 @@ const Sim = (() => {
   }
 
   // ---- lake: Lake 16 at South Cerney, traced from a map picture. Metres, x to the east, y to the north
-  const SHORE = [-449,-52,-457,-43,-470,-34,-504,-25,-511,-21,-512,-14,-512,42,-507,52,-490,69,-456,76,-419,90,-383,118,-371,131,-372,148,-402,195,-409,211,-424,278,-420,294,-413,310,-397,327,-370,341,-335,345,-298,363,-257,369,-207,401,-155,420,-140,421,-115,416,-75,390,-40,347,-24,318,-23,312,-25,309,-45,290,-53,258,-67,244,-68,230,-65,223,-54,212,-27,205,3,166,10,160,45,141,68,137,74,132,78,125,79,116,73,110,29,103,11,91,-5,67,-1,46,4,37,19,24,26,21,44,21,69,24,78,28,84,33,115,83,123,85,135,79,142,73,185,15,189,12,202,9,203,5,201,-6,201,-20,209,-36,237,-63,263,-67,268,-69,274,-98,298,-131,304,-133,315,-132,330,-138,347,-139,346,-160,358,-172,383,-210,407,-233,426,-263,441,-278,442,-290,430,-319,430,-329,433,-335,447,-343,457,-344,472,-340,484,-329,491,-326,508,-323,515,-327,530,-352,534,-363,527,-377,513,-384,504,-386,496,-386,480,-371,415,-348,221,-242,26,-141,3,-131,-6,-134,-22,-148,-70,-211,-139,-284,-157,-317,-200,-364,-211,-397,-221,-409,-241,-422,-251,-423,-277,-414,-300,-416,-306,-409,-311,-407,-351,-408,-402,-406,-421,-396,-430,-389,-458,-343,-483,-325,-520,-276,-523,-269,-516,-239,-481,-199,-444,-133,-438,-102,-443,-67], LG = (() => { // distance to the bank on a 5 m grid, below zero on the water
-    const s = 5, x0 = -900, y0 = -760, nx = 361, ny = 305, g = new Float32Array(nx * ny), n = SHORE.length / 2; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const x = x0 + i * s, y = y0 + j * s; let m = 1e12, inn = false; for (let k = 0; k < n; k++) { const q = (k + 1) % n, ax = SHORE[k * 2], ay = SHORE[k * 2 + 1], bx = SHORE[q * 2], by = SHORE[q * 2 + 1], ex = bx - ax, ey = by - ay; let t = ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - ax - ex * t, dy = y - ay - ey * t, d = dx * dx + dy * dy; if (d < m) m = d; if ((ay > y) !== (by > y) && x < ex * (y - ay) / ey + ax) inn = !inn } g[j * nx + i] = (inn ? -1 : 1) * Math.sqrt(m);
+  const SHORE0 = [-449,-52,-457,-43,-470,-34,-504,-25,-511,-21,-512,-14,-512,42,-507,52,-490,69,-456,76,-419,90,-383,118,-371,131,-372,148,-402,195,-409,211,-424,278,-420,294,-413,310,-397,327,-370,341,-335,345,-298,363,-257,369,-207,401,-155,420,-140,421,-115,416,-75,390,-40,347,-24,318,-23,312,-25,309,-45,290,-53,258,-67,244,-68,230,-65,223,-54,212,-27,205,3,166,10,160,45,141,68,137,74,132,78,125,79,116,73,110,29,103,11,91,-5,67,-1,46,4,37,19,24,26,21,44,21,69,24,78,28,84,33,115,83,123,85,135,79,142,73,185,15,189,12,202,9,203,5,201,-6,201,-20,209,-36,237,-63,263,-67,268,-69,274,-98,298,-131,304,-133,315,-132,330,-138,347,-139,346,-160,358,-172,383,-210,407,-233,426,-263,441,-278,442,-290,430,-319,430,-329,433,-335,447,-343,457,-344,472,-340,484,-329,491,-326,508,-323,515,-327,530,-352,534,-363,527,-377,513,-384,504,-386,496,-386,480,-371,415,-348,221,-242,26,-141,3,-131,-6,-134,-22,-148,-70,-211,-139,-284,-157,-317,-200,-364,-211,-397,-221,-409,-241,-422,-251,-423,-277,-414,-300,-416,-306,-409,-311,-407,-351,-408,-402,-406,-421,-396,-430,-389,-458,-343,-483,-325,-520,-276,-523,-269,-516,-239,-481,-199,-444,-133,-438,-102,-443,-67], LG = RIVER ? null : (() => { // distance to the bank on a 5 m grid, below zero on the water
+    const s = 5, x0 = -900, y0 = -760, nx = 361, ny = 305, g = new Float32Array(nx * ny), n = SHORE0.length / 2; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * s, y = y0 + j * s; let m = 1e12, inn = false; for (let k = 0; k < n; k++) { const q = (k + 1) % n, ax = SHORE0[k * 2], ay = SHORE0[k * 2 + 1], bx = SHORE0[q * 2], by = SHORE0[q * 2 + 1], ex = bx - ax, ey = by - ay; let t = ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - ax - ex * t, dy = y - ay - ey * t, d = dx * dx + dy * dy; if (d < m) m = d; if ((ay > y) !== (by > y) && x < ex * (y - ay) / ey + ax) inn = !inn } g[j * nx + i] = (inn ? -1 : 1) * Math.sqrt(m);
     } return { s, x0, y0, nx, ny, g };
   })();
-  const lake = (x, y) => { const G_ = LG, u = clamp((x - G_.x0) / G_.s, 0, G_.nx - 1.001), v = clamp((y - G_.y0) / G_.s, 0, G_.ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * G_.nx + i, g = G_.g; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + G_.nx] * (1 - a) + g[k + G_.nx + 1] * a) * b + 1.1 * Math.sin(x * .11 + y * .06) + .7 * Math.sin(y * .19 - x * .08); };
+  const lake0 = (x, y) => { const G_ = LG, u = clamp((x - G_.x0) / G_.s, 0, G_.nx - 1.001), v = clamp((y - G_.y0) / G_.s, 0, G_.ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * G_.nx + i, g = G_.g; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + G_.nx] * (1 - a) + g[k + G_.nx + 1] * a) * b + 1.1 * Math.sin(x * .11 + y * .06) + .7 * Math.sin(y * .19 - x * .08); };
+  // ---- the River Avon by Eckington Bridge: a centre line, a width, and water that flows gently downstream (west)
+  const RV = RIVER ? (() => {
+    const K0 = [[-1180, -96], [-900, -70], [-700, -40], [-560, -12], [-470, 0], [-380, 14], [-300, 48], [-242, 108], [-205, 178], [-130, 232], [-40, 226], [30, 176], [72, 98], [136, 36], [226, 12], [318, 40], [384, 108], [452, 158], [540, 170], [624, 132], [700, 74], [900, 40], [1180, 30]];
+    const P = []; for (let i = 0; i < K0.length - 1; i++) { const a = K0[Math.max(0, i - 1)], b = K0[i], c = K0[i + 1], d = K0[Math.min(K0.length - 1, i + 2)], n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 4); for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; P.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))) } } P.push(K0[K0.length - 1]);
+    const N = P.length, SS = new Float32Array(N); for (let i = 1; i < N; i++) SS[i] = SS[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    const hw = s => 20.5 + 2.2 * Math.sin(s * .0063 + 1.3) + 1.2 * Math.sin(s * .019);
+    const near = (x, y) => { let bi = 0, bd = 1e18; for (let i = 0; i < N - 1; i += 6) { const d = (P[i][0] - x) ** 2 + (P[i][1] - y) ** 2; if (d < bd) { bd = d; bi = i } } let best = null; for (let i = Math.max(0, bi - 14); i < Math.min(N - 1, bi + 14); i++) { const ax = P[i][0], ay = P[i][1], ex = P[i + 1][0] - ax, ey = P[i + 1][1] - ay, L2 = ex * ex + ey * ey || 1e-6, t = clamp(((x - ax) * ex + (y - ay) * ey) / L2, 0, 1), px = ax + ex * t - x, py = ay + ey * t - y, d = px * px + py * py; if (!best || d < best.d) { const L = Math.sqrt(L2); best = { d, i, s: SS[i] + t * L, tx: ex / L, ty: ey / L, side: Math.sign(ex * (y - ay) - ey * (x - ax)) || 1 } } } best.d = Math.sqrt(best.d); best.off = -best.side * best.d; return best }; // off: metres to the right, looking upstream
+    const at = s => { s = clamp(s, 0, SS[N - 1] - .01); let lo = 0, hi = N - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; SS[m] <= s ? lo = m : hi = m } const t = (s - SS[lo]) / ((SS[hi] - SS[lo]) || 1), ex = P[hi][0] - P[lo][0], ey = P[hi][1] - P[lo][1], L = Math.hypot(ex, ey) || 1; return { x: P[lo][0] + ex * t, y: P[lo][1] + ey * t, tx: ex / L, ty: ey / L, hw: hw(s), s } };
+    const sB = near(-470, 0).s, sW = near(612, 140).s, s0 = 5, x0 = -900, y0 = -760, nx = 361, ny = 305, w = new Float32Array(nx * ny), ph = new Float32Array(nx * ny), fx = new Float32Array(nx * ny), fy = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = near(x0 + i * s0, y0 + j * s0), h = hw(q.s), d = q.d - h, k = j * nx + i, v = .22 * Math.max(0, 1 - (q.d / h) ** 2); w[k] = d; ph[k] = Math.max(d, sB + 3.5 - q.s, q.s - sW + 2); fx[k] = -q.tx * v; fy[k] = -q.ty * v }
+    const smp = g => (x, y) => { const u = clamp((x - x0) / s0, 0, nx - 1.001), v = clamp((y - y0) / s0, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * nx + i; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + nx] * (1 - a) + g[k + nx + 1] * a) * b };
+    const FX = smp(fx), FY = smp(fy), out = [], L = [], R = []; for (let i = 0; i < N; i += 3) { const p = P[i]; if (Math.abs(p[0]) > 880) continue; const q = at(SS[i]); L.push(p[0] - q.ty * q.hw, p[1] + q.tx * q.hw); R.push(p[0] + q.ty * q.hw, p[1] - q.tx * q.hw) } for (let i = 0; i < L.length; i += 2) out.push(L[i], L[i + 1]); for (let i = R.length - 2; i >= 0; i -= 2) out.push(R[i], R[i + 1]);
+    return { lake: smp(ph), water: smp(w), flow: (x, y) => [FX(x, y), FY(x, y)], outline: out, RIV: { P, SS, at, near, hw, sB, sW, len: SS[N - 1] } };
+  })() : null;
+  const lake = RIVER ? RV.lake : lake0, water = RIVER ? RV.water : lake0, Z2 = [0, 0], flow = RIVER ? RV.flow : () => Z2, SHORE = RIVER ? RV.outline : SHORE0, RIV = RIVER ? RV.RIV : null;
 
   // ---- wind
   const wind = { tws: 10, twd: 225, gust: 1, t: 0, list: [], shift: 0 };
@@ -81,7 +97,7 @@ const Sim = (() => {
   function windAt(x, y) { // returns velocity vector (where the air goes) at sail height
     const w = wind, a0 = (w.twd + w.shift) * D, ux = Math.sin(a0), uy = Math.cos(a0); let k = 1, turn = 0;
     for (const p of w.list) { const dx = x - p.x, dy = y - p.y, e = Math.exp(-(dx * dx + dy * dy) / (p.r * p.r)) * Math.min(1, p.age / 5); k += e * p.s * w.gust; turn += e * 7 * w.gust * clamp((dx * uy - dy * ux) / p.r, -1, 1) * Math.sign(p.s); }
-    let sh = 1; for (let d = 12; d <= 84; d += 12) if (lake(x + ux * d, y + uy * d) > 0) { sh = .76 + .24 * (d - 12) / 84; break; } // a little shelter by the windward bank: this lake has no tree banks
+    let sh = 1; for (let d = 12; d <= 84; d += 12) if (lake(x + ux * d, y + uy * d) > 0) { sh = (RIVER ? .86 : .76) + (RIVER ? .14 : .24) * (d - 12) / 84; break; } // a little shelter by the windward bank: this lake has no tree banks
     const s = w.tws * KN * k * sh, a = a0 - turn * D;
     return [-Math.sin(a) * s, -Math.cos(a) * s];
   }
@@ -193,11 +209,11 @@ const Sim = (() => {
     s.r += dt * N / 1350; s.p += dt * K / 400; s.phi += dt * s.p; s.psi = wrap(s.psi + dt * s.r);
     const sn = Math.sin(s.psi), cs = Math.cos(s.psi); let vx = s.u * sn + s.v * cs, vy = s.u * cs - s.v * sn;
     // bank: the keel touches and the boat is nudged back
-    const L = lake(s.x, s.y); out.shore = L; if (L > -7) {
+    const L = lake(s.x, s.y); out.shore = L; if (L > (RIVER ? -2.5 : -7)) {
       const e = 1, gx = (lake(s.x + e, s.y) - L) / e, gy = (lake(s.x, s.y + e) - L) / e, g = Math.hypot(gx, gy) || 1, nx = gx / g, ny = gy / g, vn = vx * nx + vy * ny;
-      const push = (vn > 0 ? vn * .2 : 0) + (L + 7) * dt * .4; vx -= nx * push; vy -= ny * push; s.u = vx * sn + vy * cs; s.v = vx * cs - vy * sn;
+      const push = (vn > 0 ? vn * .2 : 0) + (L + (RIVER ? 2.5 : 7)) * dt * .4; vx -= nx * push; vy -= ny * push; s.u = vx * sn + vy * cs; s.v = vx * cs - vy * sn;
     }
-    s.x += vx * dt; s.y += vy * dt;
+    s.x += vx * dt; s.y += vy * dt; if (RIVER) { const f = flow(s.x, s.y); s.x += f[0] * dt; s.y += f[1] * dt }
     Object.assign(out, { aws: V / KN, awa: A.b / D, am: A.am / D, aj: A.aj / D, drive: A.fx, side: A.fy, res: R0 + Dk + Dr, leeway: -ak / D * 1, heelK: A.k });
   }
 
@@ -215,6 +231,6 @@ const Sim = (() => {
     look(); report();
     return { S, C, O, out, tune, tick, report, reset, setHold, turnThrough, twa, twdNow, guide };
   }
-  return { make, wind, stepWind, windAt, lake, mainAngle, jibAngle, clamp, wrap, D, KN, SHORE, BOAT, TUNE0 };
+  return { make, wind, stepWind, windAt, lake, water, flow, RIV, mainAngle, jibAngle, clamp, wrap, D, KN, SHORE, BOAT, TUNE0 };
 })();
 /* ---------- END PHYSICS ---------- */
